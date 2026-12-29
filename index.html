@@ -3,11 +3,11 @@
 <title>落日城飆車</title>
 <meta name="claude:search" content="A 3D open-city action game in Traditional Chinese. Drive a detailed supercar across a large riverside city, speed along an elevated ring road, race five rivals at a circuit, step out on foot, haul cargo for shopkeepers, play an eight-chapter story with four bosses, dodge police, build a crew, defend a mansion, and take a tank, jet, submarine or space rocket. Sunset look, two difficulty levels, map navigation. Also known as 開車遊戲, open-world action, free roam.">
 <meta name="robots" content="noindex">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;900&family=Saira+Condensed:ital,wght@0,800;1,800&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#26151c;--cream:#fff1dc;--hot:#ff5a36}
-*{box-sizing:border-box;min-width:0}html,body{height:100%}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{box-sizing:border-box;min-width:0;touch-action:pan-x pan-y}html,body{height:100%}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:#d98a62;color:var(--cream);font:500 16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font-family:inherit;font-weight:900;font-size:17px;line-height:1.1;color:var(--cream);background:var(--ink);border:0;border-radius:12px;min-height:48px;padding:0 16px;cursor:pointer;touch-action:none}
 button:focus-visible,#c:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -102,7 +102,7 @@ h1{font-size:38px;line-height:1.05;font-weight:900;margin:0 0 6px}#panel p{margi
 #chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px}#chips button{flex:none;background:#4a2c38;touch-action:pan-x}
 #mapfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 16px 14px;font-size:14px}#stopnav{flex:none;background:#0f6f68}
 #lifev{flex:1;min-height:0;overflow-y:auto;padding:0 16px 28px;width:100%;max-width:760px;margin:0 auto}#lifev p{margin:0 0 14px}#lifev h3{font-size:19px;margin:20px 0 10px}#lifev .lead{font-size:18px;font-weight:900;line-height:1.45}
-#lifev button{background:#4a2c38;touch-action:manipulation}#lifev button[aria-pressed=true],#lifev .main{background:var(--hot);color:var(--ink)}#lifev button:disabled{opacity:.45;cursor:default}#lifev small{display:block;font-weight:500;font-size:14px;line-height:1.4;margin-top:5px}
+#lifev button{background:#4a2c38;touch-action:pan-x pan-y}#lifev button[aria-pressed=true],#lifev .main{background:var(--hot);color:var(--ink)}#lifev button:disabled{opacity:.45;cursor:default}#lifev small{display:block;font-weight:500;font-size:14px;line-height:1.4;margin-top:5px}
   .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:18px}.tabs button{padding:0 2px;font-size:15px}.opts,.chips2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}.opts button,.chips2 button{text-align:left;padding:12px 14px;min-height:76px}
 .wl{display:grid;gap:9px;margin-bottom:14px}.wi{display:flex;gap:12px;background:#351f28;border-radius:12px;padding:11px 13px}.wi>b{font-size:22px;width:28px;text-align:center;color:var(--hot);line-height:1.2}.wi>div{flex:1}.wi strong{font-size:17px;margin-right:9px}.wi span{font-weight:900;color:#ffd36a;font-size:15px}#lifev .wi small{font-size:13.5px;margin-top:3px;opacity:.85}#lifev .wi .ar{color:#8fe6d8;opacity:1}.wi.off{opacity:.55}
 #gname{display:block;width:100%;font-family:inherit;font-weight:900;font-size:18px;padding:14px;margin:6px 0 16px;border:0;border-radius:12px;background:var(--cream);color:var(--ink);-webkit-user-select:text;user-select:text}.sw{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:18px}#lifev .sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--cream)}.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px}#defmap{display:block;width:100%;border-radius:12px;margin-bottom:10px;cursor:crosshair;touch-action:pan-y}
@@ -111,7 +111,7 @@ h1{font-size:38px;line-height:1.05;font-weight:900;margin:0 0 6px}#panel p{margi
 .chips3{display:flex;gap:7px;overflow-x:auto;margin:0 0 12px}.chips3 button{flex:1 0 auto;min-height:42px;padding:0 12px;font-size:15px}.opts3{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-bottom:12px}#lifev .opts3 button{padding:9px 8px;min-height:84px;font-size:14px;text-align:left;border-radius:11px}.opts3 i{display:block;height:20px;border-radius:6px;margin-bottom:7px;box-shadow:inset 0 0 0 1px #ffffff30}#lifev .opts3 small{font-size:12px;margin-top:3px}#lifev .opts3 button[aria-pressed=true]{background:var(--cream);color:var(--ink)}
 .sw8{display:grid;grid-template-columns:repeat(8,1fr);gap:9px;margin:4px 3px 14px}#lifev .sw8 button{min-height:38px;padding:0;border-radius:9px;box-shadow:inset 0 0 0 1px #ffffff30}#lifev .sw8 button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink),0 0 0 5px var(--cream)}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin-bottom:10px}#lifev .main{width:100%;min-height:52px}#lifev #mallmsg{margin:8px 0 0;font-size:14px}.stat{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;font-size:14px;margin:-6px 0 12px}.stat b{height:9px;border-radius:5px;background:#4a2c38;overflow:hidden}.stat i{display:block;height:100%;background:var(--hot)}
 #pickv{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:9px;padding:8px 16px 20px;overflow-y:auto;align-content:start;width:100%;max-width:760px;margin:0 auto}
-#pickv button{min-height:58px;font-size:17px;text-align:center;padding:6px 8px;background:#4a2c38;touch-action:manipulation}#pickv .no{opacity:.45}@media(hover:hover){#pickv button:hover{background:var(--hot);color:var(--ink)}}
+#pickv button{min-height:58px;font-size:17px;text-align:center;padding:6px 8px;background:#4a2c38;touch-action:pan-x pan-y}#pickv .no{opacity:.45}@media(hover:hover){#pickv button:hover{background:var(--hot);color:var(--ink)}}
 </style>
 <style>
 #talk{position:fixed;left:0;right:0;bottom:0;padding:0 16px max(18px,3vh);pointer-events:none}#talk>div{max-width:680px;margin:auto;background:var(--ink);border-radius:16px;padding:18px 18px 16px;pointer-events:auto;position:relative}
@@ -137,35 +137,37 @@ h1{font-size:38px;line-height:1.05;font-weight:900;margin:0 0 6px}#panel p{margi
  <p class="by">made by Nicolas</p>
 </div></section>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="car.js?v=1798557809"></script>
-<script src="models.js?v=1798557809"></script>
-<script src="roadcars.js?v=1798557809"></script>
-<script src="people_data.js?v=1798557809"></script>
-<script src="car_data.js?v=1798557809"></script>
-<script src="human.js?v=1798557809"></script>
-<script src="carhd.js?v=1798557809"></script>
-<script src="roadhd.js?v=1798557809"></script>
-<script src="fleet.js?v=1798557809"></script>
-<script src="crowd.js?v=1798557809"></script>
-<script src="city.js?v=1798557809"></script>
-<script src="places.js?v=1798557809"></script>
-<script src="town.js?v=1798557809"></script>
-<script src="rooms.js?v=1798557809"></script>
-<script src="hunt.js?v=1798557809"></script>
-<script src="story.js?v=1798557809"></script>
-<script src="race.js?v=1798557809"></script>
-<script src="wreck.js?v=1798557809"></script>
-<script src="damage.js?v=1798557809"></script>
-<script src="mall.js?v=1798557809"></script>
-<script src="under.js?v=1798557809"></script>
-<script src="want.js?v=1798557809"></script>
-<script src="bank.js?v=1798557809"></script>
-<script src="lab.js?v=1798557809"></script>
-<script src="life.js?v=1798557809"></script>
-<script src="action.js?v=1798557809"></script>
-<script src="save.js?v=1798557809"></script>
-<script src="peerjs.min.js?v=1798557809"></script>
-<script src="net.js?v=1798557809"></script>
-<script src="multi.js?v=1798557809"></script>
-<script src="game.js?v=1798557809"></script>
+<script src="zoom.js?v=1798561374"></script>
+<script src="car.js?v=1798561374"></script>
+<script src="models.js?v=1798561374"></script>
+<script src="roadcars.js?v=1798561374"></script>
+<script src="people_data.js?v=1798561374"></script>
+<script src="car_data.js?v=1798561374"></script>
+<script src="human.js?v=1798561374"></script>
+<script src="carhd.js?v=1798561374"></script>
+<script src="roadhd.js?v=1798561374"></script>
+<script src="fleet.js?v=1798561374"></script>
+<script src="crowd.js?v=1798561374"></script>
+<script src="doors.js?v=1798561374"></script>
+<script src="city.js?v=1798561374"></script>
+<script src="places.js?v=1798561374"></script>
+<script src="town.js?v=1798561374"></script>
+<script src="rooms.js?v=1798561374"></script>
+<script src="hunt.js?v=1798561374"></script>
+<script src="story.js?v=1798561374"></script>
+<script src="race.js?v=1798561374"></script>
+<script src="wreck.js?v=1798561374"></script>
+<script src="damage.js?v=1798561374"></script>
+<script src="mall.js?v=1798561374"></script>
+<script src="under.js?v=1798561374"></script>
+<script src="want.js?v=1798561374"></script>
+<script src="bank.js?v=1798561374"></script>
+<script src="lab.js?v=1798561374"></script>
+<script src="life.js?v=1798561374"></script>
+<script src="action.js?v=1798561374"></script>
+<script src="save.js?v=1798561374"></script>
+<script src="peerjs.min.js?v=1798561374"></script>
+<script src="net.js?v=1798561374"></script>
+<script src="multi.js?v=1798561374"></script>
+<script src="game.js?v=1798561374"></script>
 </body></html>

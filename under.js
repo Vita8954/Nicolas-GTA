@@ -123,7 +123,7 @@ function deptRoom(ctx){const A=ctx.maker(44,34,41),R=A.R;ctx.g.add(R);R.visible=
   if(i===7){fs('暢銷書',-15.5,-16.95,7,0);const bk=['#8a2f24','#2c5d63','#c9a14e','#e9ddc8','#3a4a68','#7a5a40','#a9523a'];for(const x of[-18.5,-14.5,-10.5])for(const z of[-9,9.5])shelf(x,z,5,QX,bk,5,2.2,.09);shelf(14.5,16.2,11,Math.PI,bk,6,2.6,.09);for(const[x,z]of[[12,8],[16,8],[19.5,11],[12,11.5]])table(x,z,'#7a5236');for(const[x,z]of[[12,8],[16,8],[19.5,11],[12,11.5]])B.lamp(x,2.6,z,'#ffd08a');fs('書海',-14.5,16.95,7,Math.PI);fs('窗邊閱讀',14.5,16.95,7,Math.PI);b(-19.6,0,-13.2,2.4,2.7,.12,'#2f63b8');tsign(G,'往頂樓花園',-19.6,3.2,-13.1,3,.7,0,'#2f63b8','#fff');for(let k=0;k<7;k++)b(-19.6,0,-14.8+k*.24-.0,2.2,(6-k)*.36+.2,.24,'#c9c2b6');s(-21,-17,-18.2,-13.05,3);A.spots.push({x:-19.6,z:-12.2,y,k:'roof',n:'上頂樓',go:'roof'})}
   // 電梯
   m(-21.85,0,8.5,.12,2.5,2.4,'#b9bec6');m(-21.78,0,8.5,.04,2.4,.03,'#5d6168');e(-21.78,2.7,8.5,.03,.14,.7,'#ffb35c');A.spots.push({x:-21,z:8.5,y,k:'lift',n:'搭電梯',go:'lift'});B.L.length&&fin(B,G)}
- A.spots.push({x:0,z:15.8,y:0,k:'out',n:'離開',go:'leave'});P.children.length;{const v=ctx.view(false);A.glow(0,1.7,16.95,7,3.4,Math.PI,v,1.05);const f=new T.Mesh(Bx(7.4,3.8,.1),new T.MeshLambertMaterial({color:'#c9a45c'}));f.position.set(0,1.9,17.04);R.add(f)}
+ A.spots.push({x:0,z:15.8,y:0,k:'out',n:'離開',go:'leave'});P.children.length;{const f=new T.Mesh(merge([[Bx(7.6,3.9,.1),'#c9a45c',M4(0,1.95,17.04)],...[-2.4,0,2.4].flatMap(x=>doorParts(DOORX.dept,2.36,3.3,M4(x,0,16.9)))]),vmat({roughness:.4}));R.add(f)}
  A.door=[0,15.2,Math.PI];A.y0=0;A.fit=null;return A}
 
 /* ---------- 規則：列車、追捕、幫派、購物、頂樓搶匪 ---------- */
