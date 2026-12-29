@@ -1,0 +1,32 @@
+/* 車子耐久度：撞牆、被槍打會壞。跑車 7 次，普通車 5 次。凹陷、冒煙、著火，最後報廢 */
+// 把撞到的地方往內推。dn 是每次撞擊的 [左右, 前後, 力道, 亂數]，座標是車子自己的方向
+function DENT(gs,dn,W,L){for(const g of gs){const p=g.attributes.position,n=g.attributes.normal;if(!g.o0){g.o0=p.array.slice();g.n0=n.array.slice()}p.array.set(g.o0);n.array.set(g.n0);
+ for(const[lx,lz,k,s]of dn){const px=lx*W,pz=lz*L,R=1.05+k*.35,A=.13+k*.12;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),dx=x-px,dz=z-pz,dy=(y-.55)*.8,d=Math.hypot(dx,dy,dz);if(d>=R)continue;const f=(1-d/R)**1.4,q=Math.sin(x*23+s)*Math.sin(y*31+s*2)*Math.sin(z*19+s*3),a=A*f*(1+q*.9);p.setXYZ(i,x-lx*a*(Math.abs(lx)>.5?1:.35),y-q*.05*f-.03*f,z-lz*a*1.5);const nx=n.getX(i)+q*f*1.5,ny=n.getY(i)+Math.sin(x*37+s)*f*.7,nz=n.getZ(i)+Math.sin(z*41+s)*f*.9,l=Math.hypot(nx,ny,nz)||1;n.setXYZ(i,nx/l,ny/l,nz/l)}}
+ p.needsUpdate=n.needsUpdate=true}}
+function setupWreck(X){const{scene,P,S,F,ACT,hero,fleet,pop,blip,hiss,$,mem}=X,R=Math.random,H=ACT.H,L=ACT.L;let cd=0,bl=0,rep=0,t=0,sm=0,heroN=0,uiK='',fin=0;const junk=[];
+ const max=(k=P.kind)=>k==='hero'||k==='gt'||!k?7:5,dur=()=>{if(P.dur===undefined||P.dur===null)P.dur=max();if(!P.dn)P.dn=[];return P.dur};
+ const heroG=[];hero.body.traverse(o=>{if(o.isMesh&&o.parent!==hero.flames&&o.geometry.attributes.normal&&!heroG.includes(o.geometry))heroG.push(o.geometry)});
+ const calm=()=>ACT.mode()!=='car'||L.race.on()||fin>0;
+ // 撞擊方向換成車子自己的前後左右
+ function side(nx,nz){const fx=Math.sin(P.h),fz=Math.cos(P.h),x=-(nx*fz-nz*fx),z=-(nx*fx+nz*fz),m=Math.max(Math.abs(x),Math.abs(z))||1;return[Math.max(-1,Math.min(1,x/m*(Math.abs(x)>Math.abs(z)?1:.6)+(R()-.5)*.3)),Math.max(-1,Math.min(1,z/m*(Math.abs(z)>=Math.abs(x)?1:.6)+(R()-.5)*.3))]}
+ function lose(q,k){dur();P.dur--;P.dn=[...P.dn,[...q.map(v=>Math.round(v*100)/100),k,Math.round(R()*90)/10]];const fx=Math.sin(P.h),fz=Math.cos(P.h),x=P.x+fz*q[0]*.9+fx*q[1]*2.1,z=P.z-fx*q[0]*.9+fz*q[1]*2.1,bad=1-P.dur/max();for(let i=0;i<6+bad*10;i++)ACT.spark(x+(R()-.5)*.6,P.y+.5+R()*.5,z+(R()-.5)*.6,R()<.5?'#ffd36a':'#cfd6dd',.10+R()*.12,.35+R()*.3,.05,R()<.5,(R()-.5)*7,2+R()*4,(R()-.5)*7);hiss(700-bad*300,.35,.3+bad*.25,.6);blip(110-bad*40,35,.25,.3+bad*.15,'square');X.shake(.2+bad*.3);
+  L.want.bump(k);if(P.dur<=0)return wreck();const n=P.dur;pop(n===1?'車子快報廢了，快去修！':'車子受損，剩 '+n+' 次')}
+ function crash(v,n){if(cd>0||v<6.2||calm())return;cd=.75;lose(side(n[0],n[1]),Math.min(1,v/34))}
+ function shot(n=1,by){if(calm())return;bl+=n;blip(900+R()*300,300,.04,.08,'square');ACT.spark(P.x+(R()-.5)*1.4,P.y+.7+R()*.5,P.z+(R()-.5)*1.4,'#ffd36a',.22,.14,.3,true);if(bl>=4){const k=Math.floor(bl/4);bl%=4;const d=by?[P.x-by.x,P.z-by.z]:[R()-.5,R()-.5],l=Math.hypot(...d)||1;for(let i=0;i<k&&fin<=0;i++)lose(side(d[0]/l,d[1]/l),.15)}}
+ // 報廢：先著火 1.6 秒，再爆炸，把人丟出來
+ function wreck(){P.dur=0;fin=1.6;pop('車子報廢了！');blip(300,60,.6,.3,'sawtooth')}
+ function blow(){L.want.escape('車子爆炸前，');const k=P.kind||'hero',x=P.x,z=P.z,y=P.y,q={mis:P.mis,sty:P.sty,cargo:P.cargo};junk.push({k:k==='hero'?'gt':k,x,z,y,h:P.h,t:22,dn:P.dn});ACT.boom(x,y+.8,z,7);window.MPX?.on()&&MPX.boom(x,y+.8,z,7);const l=nearLand(x+Math.cos(P.h)*2.6,z-Math.sin(P.h)*2.6,.8,y);
+  Object.assign(H,{x:l[0],z:l[1],h:P.h,vx:Math.cos(P.h)*5,vz:-Math.sin(P.h)*5,vy:4,on:false});H.y=Math.max(0,y)+.4;ACT.setMode('foot');P.dn=[];P.dur=undefined;P.mis=0;P.sty=0;const i=L.lot.findIndex(c=>c.k==='hero');
+  if(k==='hero'){Object.assign(P,{x:-340,z:3,h:Math.PI/2,y:0,vx:0,vz:0,w:0,vf:0});const c=Math.min(500,S.cash);S.cash-=c;mem.set('city-cash',S.cash);setTimeout(()=>pop(c?'跑車拖回家修好了，拖吊費 '+c+' 元':'跑車拖回家修好了'),1500)}
+  else if(i>=0){const c=L.lot[i];L.lot.splice(i,1);Object.assign(P,{kind:'hero',color:'#fff',x:c.x,z:c.z,h:c.h,y:Math.max(0,surf(c.x,c.z,c.y)),vx:0,vz:0,w:0,vf:0,dur:c.dur,dn:c.dn||[]})}else Object.assign(P,{kind:'hero',color:'#fff',x:-340,z:3,h:Math.PI/2,y:0,vx:0,vz:0,w:0,vf:0});
+  P.cargo=q.cargo||0;if(H.dead<=0){H.hp=Math.max(12,H.hp-18);H.hurt=1}if(q.sty)L.story.fail();if(q.mis&&L.task()&&L.task().k==='van'){const m=L.task().c;setTimeout(()=>m?L.startMain():L.startTask('van'),2500)}}
+ const SHOPR={x:125,z:road(3)+RW-3};
+ function fix(dt){const m=max();if(dur()>=m||Math.hypot(P.vx,P.vz)>1.2){rep=0;return}const home=P.x<-312&&P.x>-440&&Math.abs(P.z)<62,shop=Math.hypot(P.x-SHOPR.x,P.z-SHOPR.z)<14;if(!home&&!shop){rep=0;return}if(L.W.lv){if(!(rep<0))pop('先甩掉警察才能修車');rep=-1;return}if(rep===-1)rep=0;if(!rep)pop(home?'正在修車…':'車庫修車中…');rep+=dt;if(rep<1.6)return;rep=0;const n=m-P.dur,c=home?0:n*150;if(c>S.cash){rep=-6;return pop('修車要 '+c+' 元，錢不夠。開回家免費修')}S.cash-=c;mem.set('city-cash',S.cash);P.dur=m;P.dn=[];bl=0;pop(c?'修好了，'+c+' 元':'修好了，不用錢');blip(660,990,.15,.14,'triangle');hiss(2200,.2,.2,1)}
+ function smoke(x,y,z,k,dt,vx=0,vz=0){sm-=dt;if(sm>0)return;sm=k>.99?.035:k>.7?.06:.11;const d=k>.7?.16:.42;ACT.DM.puff(x+(R()-.5)*.6,y+1,z+(R()-.5)*.6,vx*.4+(R()-.5)*.8,2+R()*1.6,vz*.4+(R()-.5)*.8,.45+k*.5,1.6+k*1.4,1.1+k*.6,[d,d*.97,d*.95],.18+k*.3);if(k>.8)for(let i=0;i<2;i++)ACT.spark(x+(R()-.5)*.8,y+.85+R()*.3,z+(R()-.5)*.8,R()<.5?'#ff8a2a':'#ffd36a',.35+R()*.4,.3+R()*.2,.4,true,vx*.6,1.6+R(),vz*.6)}
+ function update(dt,live){t+=dt;if(!live)return ui();cd-=dt;const car=ACT.mode()==='car',m=max(),k=1-dur()/m;
+  if(fin>0){fin-=dt;P.vx*=1-dt*1.6;P.vz*=1-dt*1.6;if(fin<=0){fin=0;if(car)blow();else P.dur=1}}
+  if(P.kind==='hero'&&heroN!==P.dn.length||P.kind==='hero'&&heroN&&!P.dn.length){DENT(heroG,P.dn,.97,2.2);heroN=P.dn.length}
+  if(k>.35&&!ACT.inSpace()&&F.y>-50){const fx=Math.sin(P.h),fz=Math.cos(P.h);smoke(P.x+fx*(P.kind==='hero'||P.kind==='gt'?-1.2:1.5),P.y,P.z+fz*(P.kind==='hero'||P.kind==='gt'?-1.2:1.5),fin>0?1:k,dt,P.vx,P.vz)}
+  if(car&&fin<=0)fix(dt);for(let i=junk.length-1;i>=0;i--){const j=junk[i];j.t-=dt;if(R()<dt*7&&Math.hypot(j.x-F.x,j.z-F.z)<90)ACT.DM.puff(j.x+(R()-.5),j.y+1,j.z+(R()-.5),0,2.2,0,.7,2.6,1.8,[.13,.12,.12],.3);if(j.t<=0)junk.splice(i,1)}ui()}
+ function ui(){const on=ACT.mode()==='car'&&S.mode==='play',m=max(),k=on?dur()+'/'+m:'';if(k===uiK)return;uiK=k;const e=$('dur');e.hidden=!on;if(!on)return;e.innerHTML=Array.from({length:m},(_,i)=>`<i${i<P.dur?'':' class="x"'}></i>`).join('');e.className=P.dur<=1?'bad':P.dur<=m/2?'low':'';e.setAttribute('aria-label','車子耐久度剩 '+P.dur+' 次')}
+ return{crash,shot,update,max,dur,junk,power:()=>fin>0?.05:P.dur===1?.8:1,draw(fl,y){for(const j of junk)fl.put(j.k,j.x,y(j.x,j.z,j.y),j.z,j.h,'#14110f',{brk:0})},stage:()=>fin>0?3:P.dur===undefined?0:P.dur/max()<=.3?2:P.dur/max()<=.65?1:0}}
