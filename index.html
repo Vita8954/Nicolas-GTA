@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <title>落日城飆車</title>
-<meta name="claude:search" content="A 3D open-city action game in Traditional Chinese. Drive a detailed supercar across a large riverside city, speed along an elevated ring road, race five rivals at a circuit, step out on foot, haul cargo for shopkeepers, play an eight-chapter story with four bosses, dodge police, build a crew, defend a mansion, and take a tank, jet, submarine or space rocket. Sunset look, three difficulty levels, map navigation. Also known as 開車遊戲, open-world action, free roam.">
+<meta name="claude:search" content="A 3D open-city action game in Traditional Chinese. Drive a detailed supercar across a large riverside city, speed along an elevated ring road, race five rivals at a circuit, step out on foot, haul cargo for shopkeepers, play an eight-chapter story with four bosses, dodge police, build a crew, defend a mansion, and take a tank, jet, submarine or space rocket. Sunset look, two difficulty levels, map navigation. Also known as 開車遊戲, open-world action, free roam.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;900&family=Saira+Condensed:ital,wght@0,800;1,800&display=swap">
@@ -50,7 +50,8 @@ button:focus-visible,#c:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(orientation:landscape){#b4{right:184px;bottom:26px}#b4[hidden]{display:none}}
 #ammo{position:absolute;right:102px;bottom:176px;width:74px;min-height:50px;padding:0;font-size:13px;pointer-events:auto;background:#26151ccc;text-shadow:none}#ammo b{display:block;font-size:19px;line-height:1.1}
 #spd{position:absolute;left:14px;bottom:290px;min-width:84px;min-height:40px;padding:0 12px;font-size:14px;pointer-events:auto;background:#26151ccc;text-shadow:none}#spd[aria-pressed=true]{background:#0f6f68}@media(pointer:fine){#spd{left:auto;right:18px;bottom:142px}}@media(pointer:coarse) and (orientation:landscape){#spd{left:166px;bottom:130px}}
-#pad .on{filter:brightness(1.35)}
+#pad .on{filter:brightness(1.35)}#pad button small{display:block;font-size:12px;line-height:1.1;margin:4px -4px 0;letter-spacing:-.02em}
+#wst{position:fixed;inset:0;pointer-events:none;display:grid;place-items:center;background:#0006;animation:wsf 3s linear both}#wst[hidden]{display:none}#wst b{width:100%;text-align:center;background:#000;color:#e3231b;font:800 64px/1 "Saira Condensed","Arial Narrow",Impact,sans-serif;letter-spacing:.09em;padding:20px 0 18px;animation:wsb .45s .25s cubic-bezier(.2,.9,.3,1) both}@media(max-height:420px){#wst b{font-size:50px;padding:14px 0 12px}}@keyframes wsb{0%{opacity:0;transform:scaleY(.05)}100%{opacity:1;transform:none}}@keyframes wsf{0%{background:#0000}18%,100%{background:#0007}}.wst #c{filter:grayscale(.85) contrast(1.1)}.wst #pad,.wst #tools,.wst #ammo,.wst #cross{visibility:hidden}
 #bars{width:150px;margin-top:8px;display:grid;gap:5px}#bars div{height:9px;border-radius:5px;background:#26151c99;overflow:hidden}#bars i{display:block;height:100%;width:100%;background:#6fd67a}#bars #arb{background:#7cc4ff}
 #nav,#alert{display:block;width:max-content;max-width:100%;margin-top:8px;padding:4px 10px;border-radius:8px;font-size:14px;font-weight:900;text-shadow:none}#nav{background:#0f6f68}#task{display:block;width:max-content;max-width:100%;margin-top:8px;padding:4px 10px;border-radius:8px;font-size:14px;font-weight:900;text-shadow:none;background:#5a3a8a}#alert{background:var(--hot);color:var(--ink)}
 #cross{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:2px solid #fff1dccc;border-radius:50%}#cross::after{content:"";position:absolute;left:9px;top:9px;width:4px;height:4px;border-radius:50%;background:var(--hot)}
@@ -86,7 +87,7 @@ button:focus-visible,#c:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #panel>div{max-width:560px;margin:auto}
 h1{font-size:38px;line-height:1.05;font-weight:900;margin:0 0 6px}#panel p{margin:0 0 14px}
 #cols{display:flex;gap:8px;margin:0 0 16px}#cols button{flex:1;padding:0;min-height:44px;border-radius:10px}#cols button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--cream)}
-#diff{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 6px}#diff button{background:#4a2c38;min-height:44px}#diff button[aria-pressed=true]{background:var(--cream);color:var(--ink)}#panel #dfd{font-size:14px;line-height:1.45;margin:0 0 12px;min-height:2.9em}
+#diff{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 0 6px}#diff button{background:#4a2c38;min-height:44px}#diff button[aria-pressed=true]{background:var(--cream);color:var(--ink)}#panel #dfd{font-size:14px;line-height:1.45;margin:0 0 12px;min-height:2.9em}
 #go{width:100%;background:var(--hot);color:var(--ink);font-size:19px;min-height:54px}
 #keys{font-size:14px;margin:12px 0 0!important}@media(pointer:coarse){#keys{display:none}}
 #sv{margin:12px 0 0}#panel #svs{font-size:13px;line-height:1.4;margin:0 0 8px}#sv.warn #svs{color:#ffb35c}#sv>div{display:flex;gap:8px}#sv>div[hidden]{display:none}#sv button{flex:1;min-height:42px;font-size:15px;background:#4a2c38}#svb{margin-top:8px}#svt{flex:2;min-width:0;border:0;border-radius:10px;padding:8px 10px;font:16px/1.3 ui-monospace,monospace;background:var(--cream);color:var(--ink);resize:none;-webkit-user-select:text;user-select:text}
@@ -117,6 +118,7 @@ h1{font-size:38px;line-height:1.05;font-weight:900;margin:0 0 6px}#panel p{margi
 @media(orientation:portrait){#boss{top:150px;left:14px;transform:none;width:236px;text-align:left}}@media(orientation:landscape){#boss{top:70px}}
 .steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}.steps span{padding:5px 11px;border-radius:8px;background:#4a2c38;font-size:14px;opacity:.65}.steps .ok{background:#0f6f68;opacity:1}.steps .now{background:var(--cream);color:var(--ink);font-weight:900;opacity:1}
 </style>
+<div id="wst" role="status" hidden><b>WASTED</b></div>
 <section id="talk" hidden aria-live="polite"><div><span id="tkn"></span><p id="tkt"></p><div id="tkb"></div></div></section>
 <section id="sheet" hidden><header><h2 id="sh">地圖與導航</h2><button id="sx">關閉</button></header>
  <div id="mapv"><canvas id="big" aria-label="大地圖，點任一處開始導航"></canvas><div id="zoom"><button id="zi" aria-label="放大">＋</button><button id="zo" aria-label="縮小">－</button><button id="zc">定位</button></div><div id="chips"></div><div id="mapfoot"><span>點地圖任何地方，或選地點，就會帶路</span><button id="stopnav" hidden>取消導航</button></div></div>
@@ -133,31 +135,31 @@ h1{font-size:38px;line-height:1.05;font-weight:900;margin:0 0 6px}#panel p{margi
  <p class="by">made by Nicolas</p>
 </div></section>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="car.js?v=1798547618"></script>
-<script src="models.js?v=1798547618"></script>
-<script src="roadcars.js?v=1798547618"></script>
-<script src="people_data.js?v=1798547618"></script>
-<script src="car_data.js?v=1798547618"></script>
-<script src="human.js?v=1798547618"></script>
-<script src="carhd.js?v=1798547618"></script>
-<script src="roadhd.js?v=1798547618"></script>
-<script src="fleet.js?v=1798547618"></script>
-<script src="crowd.js?v=1798547618"></script>
-<script src="city.js?v=1798547618"></script>
-<script src="places.js?v=1798547618"></script>
-<script src="town.js?v=1798547618"></script>
-<script src="rooms.js?v=1798547618"></script>
-<script src="hunt.js?v=1798547618"></script>
-<script src="story.js?v=1798547618"></script>
-<script src="race.js?v=1798547618"></script>
-<script src="damage.js?v=1798547618"></script>
-<script src="mall.js?v=1798547618"></script>
-<script src="under.js?v=1798547618"></script>
-<script src="life.js?v=1798547618"></script>
-<script src="action.js?v=1798547618"></script>
-<script src="save.js?v=1798547618"></script>
-<script src="peerjs.min.js?v=1798547618"></script>
-<script src="net.js?v=1798547618"></script>
-<script src="multi.js?v=1798547618"></script>
-<script src="game.js?v=1798547618"></script>
+<script src="car.js?v=1798551554"></script>
+<script src="models.js?v=1798551554"></script>
+<script src="roadcars.js?v=1798551554"></script>
+<script src="people_data.js?v=1798551554"></script>
+<script src="car_data.js?v=1798551554"></script>
+<script src="human.js?v=1798551554"></script>
+<script src="carhd.js?v=1798551554"></script>
+<script src="roadhd.js?v=1798551554"></script>
+<script src="fleet.js?v=1798551554"></script>
+<script src="crowd.js?v=1798551554"></script>
+<script src="city.js?v=1798551554"></script>
+<script src="places.js?v=1798551554"></script>
+<script src="town.js?v=1798551554"></script>
+<script src="rooms.js?v=1798551554"></script>
+<script src="hunt.js?v=1798551554"></script>
+<script src="story.js?v=1798551554"></script>
+<script src="race.js?v=1798551554"></script>
+<script src="damage.js?v=1798551554"></script>
+<script src="mall.js?v=1798551554"></script>
+<script src="under.js?v=1798551554"></script>
+<script src="life.js?v=1798551554"></script>
+<script src="action.js?v=1798551554"></script>
+<script src="save.js?v=1798551554"></script>
+<script src="peerjs.min.js?v=1798551554"></script>
+<script src="net.js?v=1798551554"></script>
+<script src="multi.js?v=1798551554"></script>
+<script src="game.js?v=1798551554"></script>
 </body></html>
