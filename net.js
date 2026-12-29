@@ -2,7 +2,7 @@
    房主把收到的資料轉給所有人。畫面上的位置用 state（一直更新、舊的就丟掉），重要的事用 event（一定送到）。 */
 const NET=(()=>{
  const ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',PRE='nicolas-gta-v1-',MAX=4,L={};
- const VER=2;let uid='';try{uid=localStorage.getItem('net-id')||'';if(!uid){uid=[...crypto.getRandomValues(new Uint32Array(3))].map(v=>v.toString(36)).join('');localStorage.setItem('net-id',uid)}}catch{uid=Math.random().toString(36).slice(2)}
+ const VER=3;let uid='';try{uid=localStorage.getItem('net-id')||'';if(!uid){uid=[...crypto.getRandomValues(new Uint32Array(3))].map(v=>v.toString(36)).join('');localStorage.setItem('net-id',uid)}}catch{uid=Math.random().toString(36).slice(2)}
  const LOST=25000;const o={room:'',me:-1,uid,host:false,players:new Map(),on:(k,f)=>{(L[k]=L[k]||[]).push(f)},opts:{}};
  const fire=(k,...a)=>(L[k]||[]).forEach(f=>f(...a));
  let peer=null,links=new Map(),up=null,seq=0,beat=0,closed=false,kicked=new Set();

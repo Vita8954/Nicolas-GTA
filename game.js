@@ -228,7 +228,7 @@ if(saved&&saved.P){Object.assign(P,saved.P,{vx:0,vz:0,w:0});Object.assign(S,save
 const isL=o=>o.isLight||o===dome||o===hero.car||o===lampG,wld=scene.children.filter(o=>!isL(o));
 ACT=setupAction({scene,city,places,P,S,F,K,T_,cars,pop,blip,hiss,$,cam,orb,curb,mem,fleet,recar,trk:town.trk,drop:()=>drop(),night:()=>sky.night,world:wld,envDay:()=>envs[4][1],sheet:k=>sheet(k),refresh:()=>lifeUI(),heroCar:hero.car,hero,colors:COLORS,colorIx:()=>colorIx,setCol:i=>setCol(i),reset,snap:()=>{first=true},shake:v=>{shake=Math.max(shake,v)}});ACT.setMode('car');paintDiff();paintCol();
 window.claude?.hot?.snapshot?.(()=>({P:{x:P.x,z:P.z,h:P.h,y:P.y},S:{cash:S.cash,hour:S.hour,view:S.view,job:S.job,done:S.done}}));
-if(SAVE.has())$('msg').textContent=`歡迎回來！讀到你的存檔：${S.cash.toLocaleString()} 元，送完 ${S.done} 單。`;saveUI();window.MPX?.init({S,P,F,ACT,fleet,scene,cam,pop,blip,$,go,reset,drop:()=>drop(),snap:()=>{first=true},focus:()=>$('c').focus({preventScroll:true}),heroCol:()=>'#'+hero.body.children[0].material.color.getHexString()});$('go').disabled=false;$('go').textContent=SAVE.has()?'繼續玩':'上路';requestAnimationFrame(frame)}
+if(SAVE.has())$('msg').textContent=`歡迎回來！讀到你的存檔：${S.cash.toLocaleString()} 元，送完 ${S.done} 單。`;saveUI();window.MPX?.init({S,P,F,ACT,fleet,scene,cam,pop,blip,hiss,$,go,reset,shut,drop:()=>drop(),snap:()=>{first=true},focus:()=>$('c').focus({preventScroll:true}),heroCol:()=>'#'+hero.body.children[0].material.color.getHexString()});$('go').disabled=false;$('go').textContent=SAVE.has()?'繼續玩':'上路';requestAnimationFrame(frame)}
 const start=d=>setTimeout(()=>{try{boot(d)}catch(e){console.error(e);fail()}},60);
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 }
