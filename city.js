@@ -124,8 +124,11 @@ function buildCity(scene){
  const lampG=merge([[new T.CylinderGeometry(.06,.1,7.4,8),'#3b3f44',M4(0,3.7,0)],[new T.CylinderGeometry(.04,.05,2.3,8),'#3b3f44',M4(0,7.5,1.05,Math.PI/2-.12)],[new T.BoxGeometry(.28,.1,.7),'#2c3035',M4(0,7.6,2.2)]]);
  const ang=l=>Math.atan2(l[2],l[3]);inst(lampG,vc(),lamps.length,(i,o)=>o.setMatrixAt(i,M4(lamps[i][0],.1,lamps[i][1],0,ang(lamps[i]))),true,false,0,LR);
  const dotT=tex(128,128,g=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'#fff');r.addColorStop(.25,'#ffffff90');r.addColorStop(.6,'#ffffff22');r.addColorStop(1,'#ffffff00');g.fillStyle=r;g.fillRect(0,0,128,128)});
- const poolM=new T.MeshBasicMaterial({map:dotT,color:'#ffb765',transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6});
- const pl=new T.PlaneGeometry(17,17);pl.rotateX(-Math.PI/2);inst(pl,poolM,lamps.length,(i,o)=>o.setMatrixAt(i,M4(lamps[i][0]+lamps[i][2]*4.2,.2,lamps[i][1]+lamps[i][3]*4.2)),false,false,2,PR_);
+ const poolM=new T.MeshBasicMaterial({map:dotT,color:'#ffb765',transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+ const pl=new T.PlaneGeometry(17,17);pl.rotateX(-Math.PI/2);
+ // 路燈照在地上的光：人行道一片、馬路一片，都貼著地面，不會蓋到車子和人的下半部
+ const poolS=(()=>{const g=new T.BufferGeometry(),A=8.5,c=-3.6,p=[],u=[];for(const[a,b,y]of[[-A,c,.18],[c,A,.045]])for(const[x,z]of[[-A,a],[-A,b],[A,b],[-A,a],[A,b],[A,a]]){p.push(x,y,z);u.push((x+A)/17,(z+A)/17)}g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setAttribute('normal',new T.Float32BufferAttribute(p.map((_,i)=>i%3===1?1:0),3));return g})();
+ inst(poolS,poolM,lamps.length,(i,o)=>o.setMatrixAt(i,M4(lamps[i][0]+lamps[i][2]*4.2,0,lamps[i][1]+lamps[i][3]*4.2,0,ang(lamps[i]))),false,false,2,PR_);
  const pts=(arr,col,size)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(arr,3));const m=new T.PointsMaterial({map:dotT,color:col,size,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:0});const p=new T.Points(g,m);p.frustumCulled=false;scene.add(p);m.userData.p=p;return m};
  const lampGlow=pts(lamps.flatMap(l=>[l[0]+l[2]*2.2,7.55,l[1]+l[3]*2.2]),'#ffc987',3.2),redM=pts(red.flat(),'#ff3a2a',7);
  lamps.forEach((l,i)=>WRK.it.push({k:'lamp',x:l[0],z:l[1],y:.1,s:1,a:ang(l),r:[LR[i],PR_[i]],pt:[lampGlow.userData.p,i]}));red.forEach((q,i)=>WRK.red.push({x:q[0],z:q[2],pt:[redM.userData.p,i]}));
@@ -150,7 +153,7 @@ function buildCity(scene){
  tl.forEach((q,i)=>{const e=tm[i].elements;WRK.it.push({k:'pole',x:e[12],z:e[14],y:.1,s:1,a:Math.atan2(e[8],e[0]),r:[QR[i],[bulbs,i*3],[bulbs,i*3+1],[bulbs,i*3+2]]})});
  const LC=[['r','#ff2a1c','#2c0806'],['y','#ffb31a','#2b2006'],['g','#2cf08c','#06281a']].map(([k,a,b])=>[k,new T.Color(a),new T.Color(b)]);let lastSig='';
  const signal=(i,j,axis,t)=>{if(j===7)return'g';const c=(t+((i+j)%2)*9)%18,a=axis?(c+9)%18:c;return a<7?'g':a<8.4?'y':'r'};
- return{treeG,asphM,paveM,grM,tankG,tankM,lampG,poolG:pl,poleG:pg2,LC,nightK:0,NI,doors,trees,sea,palmMesh:n=>{const o=new T.InstancedMesh(palmG,palmM,n);o.frustumCulled=false;o.castShadow=true;scene.add(o);return o},mats,shopM,signM,poolM,lampGlow,redM,seaM,nrm,hillM,glowM,rimM,cab,garage,dotT,signal,DIR,
+ return{treeG,asphM,paveM,grM,tankG,tankM,lampG,poolG:pl,poolS,poleG:pg2,LC,nightK:0,NI,doors,trees,sea,palmMesh:n=>{const o=new T.InstancedMesh(palmG,palmM,n);o.frustumCulled=false;o.castShadow=true;scene.add(o);return o},mats,shopM,signM,poolM,lampGlow,redM,seaM,nrm,hillM,glowM,rimM,cab,garage,dotT,signal,DIR,
   tick(dt,t){wheelR.rotation.z=t*.06;cab.forEach((c,i)=>{const a=t*.06+i*Math.PI/8;c.position.set(Math.cos(a)*20,Math.sin(a)*20-1.3,0)});nrm.offset.set(t*.004,t*.0026);
    const key=signal(0,0,0,t)+signal(0,0,1,t)+signal(0,1,0,t)+signal(0,1,1,t);if(key!==lastSig){lastSig=key;tl.forEach(([i,j,k],n)=>{const s=signal(i,j,k%2,t);LC.forEach(([q,a,b],m)=>bulbs.setColorAt(n*3+m,q===s?a:b))});bulbs.instanceColor.needsUpdate=true}}}
 }

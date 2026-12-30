@@ -31,6 +31,7 @@ function posePerson(J,p,t){for(const k in J)J[k].rotation.set(0,0,0);const sp=p.
  if(p.aim===1){J.armR.rotation.set(-1.5-(p.pit||0),-.05,0);J.foreR.rotation.x=-.05;J.armL.rotation.set(-1.4-(p.pit||0),-.62,0);J.foreL.rotation.x=-.25}
  if(p.aim===2){J.torso.rotation.y=-.3;J.armR.rotation.set(-1.05-(p.pit||0),.32,-.15);J.foreR.rotation.x=-.5;J.armL.rotation.set(-1.38-(p.pit||0),-.38,0);J.foreL.rotation.x=-.12;J.head.rotation.y=.28}
  if(p.aim===3){J.armR.rotation.set(-.75,0,-.12);J.foreR.rotation.x=-.75;J.armL.rotation.set(-.85,-.5,0);J.foreL.rotation.x=-.9}
+ if(p.eat){J.torso.rotation.y=0;J.armR.rotation.set(-.78+Math.sin(t*5)*.05,.55,.04);J.foreR.rotation.set(-1.92+Math.sin(t*5)*.08,0,.3);J.armL.rotation.set(-.12,0,.1);J.foreL.rotation.x=-.35;J.head.rotation.set(.1+Math.sin(t*10)*.03,0,0)}
  if(p.crouch){J.hips.position.y=.62;J.torso.rotation.x=.32;J.legL.rotation.x=-1.35;J.shinL.rotation.x=1.75;J.legR.rotation.x=-.55;J.shinR.rotation.x=1.75;J.footR.rotation.x=-.5;J.head.rotation.x=-.25}
  if(p.carry){J.torso.rotation.x=-.07;J.armL.rotation.set(-.62,0,-.06);J.armR.rotation.set(-.62,0,.06);J.foreL.rotation.x=J.foreR.rotation.x=-.95}
  if(p.aim===4){J.armL.rotation.set(-1.05,-.3,.12);J.foreL.rotation.x=-.75;J.armR.rotation.set(-1.5-(p.pit||0),.1,-.12);J.foreR.rotation.x=-.05}
