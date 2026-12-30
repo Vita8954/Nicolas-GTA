@@ -12,8 +12,9 @@ const FICO={bowl:c=>`<path d="M5 19h30a15 13 0 0 1-9 12v3H14v-3A15 13 0 0 1 5 19
  cup:c=>`<path d="M10 12h20l-3 23H13z" fill="${c}"/><rect x="8" y="8" width="24" height="5" rx="2.500" fill="#fff1dc"/><path d="M22 8l4-6" stroke="#ff5a36" stroke-width="3"/><path d="M12 20h16l-1 7H13z" fill="#fff1dc" opacity=".85"/>`,
  pot:c=>`<rect x="15" y="3" width="10" height="5" rx="1.500" fill="#fff1dc"/><path d="M16 8h8v4c5 2 7 6 7 10v9a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4v-9c0-4 2-8 7-10z" fill="${c}"/><path d="M18 18h4v4h4v4h-4v4h-4v-4h-4v-4h4z" fill="#fff"/>`,
  aid:c=>`<path d="M14 10V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3" fill="none" stroke="#fff1dc" stroke-width="3"/><rect x="4" y="10" width="32" height="23" rx="4" fill="${c}"/><path d="M17.500 15h5v4.500H27v5h-4.500V29h-5v-4.500H13v-5h4.500z" fill="#fff"/>`};
+const ownK=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 function setupBag(X){const{S,F,H,HR,mem,pop,blip,hiss,$,scene}=X,yen=n=>n.toLocaleString()+' 元';
- let L=[],sel=0,note='',drop=null,gvT=0;try{const q=JSON.parse(mem.get('city-bag')||'[]');if(Array.isArray(q))L=q.filter(k=>typeof k==='string'&&Object.hasOwn(FOOD,k)).slice(0,BAGN)}catch{}
+ let L=[],sel=0,note='',drop=null,gvT=0;try{const q=JSON.parse(mem.get('city-bag')||'[]');if(Array.isArray(q))L=q.filter(k=>typeof k==='string'&&ownK(FOOD,k)).slice(0,BAGN)}catch{}
  const save=()=>mem.set('city-bag',JSON.stringify(L)),ico=k=>`<svg viewBox="0 0 40 40" aria-hidden="true">${FICO[FOOD[k].i](FOOD[k].col)}</svg>`;
  const desc=k=>{const f=FOOD[k];return f.hp?(f.hp>=100?'生命補滿':'生命補 '+f.hp)+(f.vest&&!X.diff().reserve?'，防彈衣也補滿':''):f.fast?'40 秒跑更快':'60 秒傷害提高'},sec=k=>FOOD[k].s||2;
  function effect(k){const f=FOOD[k];if(f.hp)H.hp=Math.min(100,H.hp+f.hp);if(f.vest&&!X.diff().reserve){H.ar=200;H.vestCd=0}if(f.fast)H.fast=f.fast;if(f.pow)H.pow=f.pow;blip(600,900,.1,.12,'triangle');return f.n+'：'+desc(k)}
@@ -41,7 +42,7 @@ function setupBag(X){const{S,F,H,HR,mem,pop,blip,hiss,$,scene}=X,yen=n=>n.toLoca
  function open(k){note='';return k==='shop'?[shop==='metro'?'車站小店':SHOPS[shop][0],shopUi]:['手機',ui]}
  function click(a){const c=a[0];if(c==='s'){sel=+a[1];note='';return 1}if(c==='u'){start(+a[1]);return 0}if(c==='x'){const k=L[+a[1]];L.splice(+a[1],1);sel=Math.max(0,Math.min(sel,L.length-1));save();note=k?FOOD[k].n+'丟掉了。':'';return 1}
   if(c==='g'){const i=+a[1],n=+a[2],k=L[n];if(!k||!window.MPX?.on())return 1;L.splice(n,1);sel=Math.max(0,Math.min(sel,L.length-1));save();MPX.give(i,k);note=FOOD[k].n+'給'+X.esc(MPX.who(i))+'了。';return 1}
-  const k=a.slice(2);if((c==='e'||c==='p')&&Object.hasOwn(FOOD,k)){const f=FOOD[k];if(S.cash<f.c||c==='p'&&L.length>=BAGN)return 1;S.cash-=f.c;mem.set('city-cash',S.cash);if(c==='e')note=effect(k)+'。';else{L.push(k);save();note=f.n+'放進包包了，'+L.length+'／'+BAGN+' 格。';blip(660,990,.12,.12,'triangle')}X.thanks()}return 1}
+  const k=a.slice(2);if((c==='e'||c==='p')&&ownK(FOOD,k)){const f=FOOD[k];if(S.cash<f.c||c==='p'&&L.length>=BAGN)return 1;S.cash-=f.c;mem.set('city-cash',S.cash);if(c==='e')note=effect(k)+'。';else{L.push(k);save();note=f.n+'放進包包了，'+L.length+'／'+BAGN+' 格。';blip(660,990,.12,.12,'triangle')}X.thanks()}return 1}
  // 朋友給的東西；包包滿了就退回去
- function got(k,nm,i,back){if(typeof k!=='string'||!Object.hasOwn(FOOD,k)||performance.now()-gvT<120)return;gvT=performance.now();if(L.length>=BAGN){if(!back)MPX.give(i,k,1);return}L.push(k);save();pop(back?nm+'的包包滿了，'+FOOD[k].n+'還給你':nm+'給你'+FOOD[k].n+'，放進包包了');blip(660,990,.15,.14,'triangle')}
- return{update,ui,open,click,card,openShop,act,lose,hit,got,sells:k=>Object.hasOwn(SHOPF,k),note:s=>s===undefined?note:(note=s),drop:()=>drop,list:()=>L,start,dbg:{set:q=>{L=q;save()}}}}
+ function got(k,nm,i,back){if(typeof k!=='string'||!ownK(FOOD,k)||performance.now()-gvT<120)return;gvT=performance.now();if(L.length>=BAGN){if(!back)MPX.give(i,k,1);return}L.push(k);save();pop(back?nm+'的包包滿了，'+FOOD[k].n+'還給你':nm+'給你'+FOOD[k].n+'，放進包包了');blip(660,990,.15,.14,'triangle')}
+ return{update,ui,open,click,card,openShop,act,lose,hit,got,sells:k=>ownK(SHOPF,k),note:s=>s===undefined?note:(note=s),drop:()=>drop,list:()=>L,start,dbg:{set:q=>{L=q;save()}}}}
