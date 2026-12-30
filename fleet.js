@@ -41,7 +41,7 @@ class Fleet{constructor(scene){this.g=new T.Group();scene.add(this.g);this.m={};
  begin(x,z,t){this.x=x;this.z=z;this.t=t;for(const o of this.kids)o.count=0}
  add(m,mx,cc,h,t){const i=m.count;if(i>=m.instanceMatrix.count)return;m.setMatrixAt(i,mx);if(cc)m.setColorAt(i,cc);if(m.L)m.L.setXY(i,h,t);m.count=i+1}
  wheels(M,s,o,x0=.118,W=this.wheel){const sc=s.wr/.335;for(const e of[1,-1])for(const f of[1,0]){this.A.makeRotationY((e<0?Math.PI:0)+(f?o.st||0:0));this.B.makeRotationX((o.spin||0)*e/s.wr);this.A.multiply(this.B);this.A.scale(this.V.setScalar(sc));this.A.setPosition(e*(s.W-x0),s.wr,f?s.F:s.R);this.B.multiplyMatrices(M,this.A);this.add(W,this.B)}}
- put(k,x,y,z,h,col,o={}){const d2=(x-this.x)**2+(z-this.z)**2;if(d2>48400)return;const M=this.M.makeRotationY(h).setPosition(x,y,z);if(o.me&&o.dn&&o.dn.length)return this.mine(k,M,col,o);
+ put(k,x,y,z,h,col,o={}){const d2=(x-this.x)**2+(z-this.z)**2;if(d2>48400)return;const M=this.M.makeRotationY(h).setPosition(x,y,z);if(VKIND[k])return this.veh(k,x,y,z,h,col,o,d2);if(o.me&&o.dn&&o.dn.length)return this.mine(k,M,col,o);
   if(k==='gt'){const c=this.C.set(col||'#fff');for(const m of this.gt.ms)this.add(m,M,m.tint?c:this.W);return this.wheels(M,this.gt.s,o)}
   const q=this.m[k]||this.m.sedan,c=this.C.set(k==='taxi'?'#f2b006':k==='police'?'#ffffff':k==='swat'?'#1b1e23':col||'#fff'),hd=.10+this.night*1.5,tl=o.brk?1.1:.06+this.night*.4;
   if(q.bar){const on=o.siren?Math.sin(this.t*13+x)>0:0;this.add(q.bar,M,this.S||(this.S=new T.Color()));q.bar.instanceColor.setXYZ(q.bar.count-1,o.siren?(on?1.8:.12):.6,.5,o.siren?(on?.12:1.8):.6)}

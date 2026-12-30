@@ -1,0 +1,32 @@
+/* 機車：騎法、翹孤輪、飛起來、摔車。外觀在 veh.js */
+const BK={// 抓地、轉向、氮氣、孤輪容易度、耐撞（多快撞到才會摔）
+ plain:{gr:21,tn:.56,nos:0,wh:.55,fall:8},scoot:{gr:23,tn:.62,nos:0,wh:.40,fall:8.5},dirt:{gr:25,tn:.58,nos:1,wh:.80,fall:11,hop:1},moto:{gr:28,tn:.50,nos:1,wh:.72,fall:9}};
+// 騎士的位置：放到座墊上，跟著車身傾斜
+const rideP=new T.Vector3();function rideAt(o,k,x,y,z,h,pt=0,ln=0){const B=BIKES[k],M=bikeM[3];bikeMat(M,B,x,y,z,h,pt,ln,0);rideP.set(0,B.seat[0]+.085-.95,B.seat[1]-Math.min(1,pt)*.10).applyMatrix4(M);return Object.assign(o,{x:rideP.x,y:rideP.y,z:rideP.z,h,rx:-pt,rz:-ln,ride:k,pw:pt,pl:ln})}
+function setupBike(X){const{P,K,T_,S,F,ACT,WK,hitBox,hitN,blip,hiss,pop,skid,unskid,puff,cityMode,CITY,shake,snap}=X,H=ACT.H,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),R=Math.random;let t=0,air=0,wsc=0,drT=0,dr=0,vx0=0,vz0=0,py0=0,vup=0;
+ const G=[16,27,39,52,66,82];
+ function drive(dt){t+=dt;const k=P.kind,B=BIKES[k],Q=BK[k],gas=K.u||T_.gas?1:0,brk=K.d||T_.brake?1:0,hb=K.h||T_.drift?1:0,want=clamp((K.l?1:0)-(K.r?1:0)-T_.st,-1,1);let fx=Math.sin(P.h),fz=Math.cos(P.h),vf=P.vx*fx+P.vz*fz,vs=P.vx*fz-P.vz*fx;const sp=Math.abs(vf);vx0=P.vx;vz0=P.vz;P.tip=0;
+  P.st+=clamp(want-P.st,-dt*(want?4:6),dt*(want?4:6));const[mu,cap0]=ACT.L.spec().map(v=>v*WK.power()),gm=ACT.L.grip?ACT.L.grip():1,cty=cityMode(),cap=cty?Math.min(CITY,cap0):cap0,gk=cap0/88;
+  const nos=Q.nos&&(K.n||T_.nos)&&gas&&P.nos>0&&vf>4;P.nos=Q.nos?clamp(P.nos+(nos?-dt/2.6:dt/9*(P.nk||1)),0,1):0;if(P.nos<=0)T_.nos=K.n=0;P.nosOn=nos;
+  P.shift-=dt;if(vf>G[P.g]*gk*.94&&P.g<5&&gas){P.g++;P.shift=.10;blip(230,110,.07,.10,'square')}else if(P.g&&vf<G[P.g-1]*gk*.62)P.g--;const tr=vf<-.5?1500+sp*350:clamp(1300+sp/(G[P.g]*gk)*8600,1300,10500);P.rpm+=((gas&&sp<2?4600:tr)-P.rpm)*Math.min(1,dt*9);
+  const up=P.y-Math.max(0,surf(P.x,P.z,P.y+.05))>.25;let a=0;
+  if(!up){if(cty&&vf>cap+.4&&!nos)a-=Math.min(14,(vf-cap)*3);if(gas)a+=vf<-.5?16:vf>cap?0:mu*[14,11,8.6,6.6,5,3.8][P.g]*(P.shift>0?.3:1);if(nos&&vf<cap*1.22)a+=9*mu;if(brk)a+=vf>.6?-23:(vf>-3.5?-5:0);a-=Math.sign(vf)*(gas?0:1.8)*Math.min(1,sp)+vf*sp*.0006+vf*.012;if(hb&&!gas)a-=Math.sign(vf)*7;if(offRoad(P.x,P.z,P.y)&&k!=='dirt')a-=vf*.12}
+  vf+=a*dt;if(!gas&&!brk&&Math.abs(vf)<.08)vf=0;
+  // 翹孤輪：按住甩尾＋油門。飛起來的時候，油門抬頭、煞車低頭
+  let wt=0,wr=3.2;if(up){wt=gas?.34:brk?-.45:clamp(P.vy*.03,-.25,.2);wr=2.6}else if(hb&&gas&&vf>2.2&&vf<cap0*.82){wt=Q.wh+Math.sin(t*2.6)*.07+Math.sin(t*6.1)*.02;wr=3.4}else if(gas&&k==='moto'&&vf>1&&P.g<2)wt=.07;P.wh=(P.wh||0)+(wt-(P.wh||0))*Math.min(1,dt*wr*(wt?1:2));if(!up&&!wt&&P.wh<0)P.wh*=Math.exp(-dt*14);const wheel=P.wh>.3&&!up;
+  if(wheel){wsc+=sp*dt;P.wm=1}else if(P.wm){P.wm=0;if(wsc>22&&!up){const m=ACT.L.earn(Math.round(wsc/8)*5);pop('孤輪 '+Math.round(wsc)+' 公尺，+'+m+' 元');blip(700,1050,.12,.1,'triangle')}wsc=0}
+  // 轉彎：速度越快越要壓車。沒油門按甩尾就是甩後輪
+  const sk=hb&&!gas,ang=P.st*(Q.tn/(1+sp*(sk?.030:.042))),lim=(sk?30:cty?Q.gr*1.12:Q.gr)*gm*(wheel?.42:1)/Math.max(sp,3);let w=clamp(vf*Math.tan(ang)/1.42,-lim,lim);if(sp<2.2)w+=P.st*clamp(sp,.0,1)*.5;if(up)w*=.25;P.w+=(w-P.w)*Math.min(1,dt*(sk?6:11));P.h+=P.w*dt;
+  const X_=fx*vf+fz*vs,Z_=fz*vf-fx*vs;fx=Math.sin(P.h);fz=Math.cos(P.h);vf=X_*fx+Z_*fz;vs=X_*fz-Z_*fx;const o=Math.abs(vs),nv=vs*Math.exp(-dt*(up?.2:sk?2.2:Math.abs(vs)>5?9:24*gm));if(!up)vf+=Math.sign(vf)*(o-Math.abs(nv))*(gas?.5:.12);vs=nv;P.vx=fx*vf+fz*vs;P.vz=fz*vf-fx*vs;P.x+=P.vx*dt;P.z+=P.vz*dt;P.vf=vf;
+  // 上下：衝上斜坡會飛出去。越野車飛最高
+  {const g=Math.max(0,surf(P.x,P.z,P.y+.05));if(P.y-g>.45||P.vy<0||P.vy>2){P.vy-=(k==='dirt'?17:20)*dt;P.y+=P.vy*dt;air+=dt;if(P.y<=g){const v=-P.vy;P.y=g;P.vy=0;if(v>6)shake(.12+v*.015);if(air>.7){hiss(500,.2,.25,.6);if(air>1.1){const m=ACT.L.earn(Math.round(air*8)*5);pop('飛了 '+air.toFixed(1)+' 秒，+'+m+' 元')}}if(v>15&&k!=='dirt'||v>24)toss(v*.7);air=0}}else{const d=(g-P.y)/Math.max(dt,1e-4);vup+=(clamp(d,-3,14)-vup)*Math.min(1,dt*10);if(d<-1.5&&vup>2.4&&sp>9){P.vy=vup*(k==='dirt'?1.5:1.12);vup=0}else P.y+=(g-P.y)*Math.min(1,dt*28);air=0}const d=P.y>.05?deckAt(P.x,P.z,P.y):null,s=d&&!up?Math.atan(d.p.g*(Math.sin(P.h)*d.p.tx+Math.cos(P.h)*d.p.tz)):0;P.sl+=(s-P.sl)*Math.min(1,dt*8)}
+  const lt=up?P.ln*.98:clamp(Math.atan(P.w*vf/11.5)*.82,-B.lean,B.lean);P.ln=(P.ln||0)+(lt-(P.ln||0))*Math.min(1,dt*9);P.slip=Math.abs(vs);P.brk=brk&&vf>.3||hb&&!gas;P.roll=P.pitch=0;
+  let hit=0;for(const q of[.72,-.62])hit=Math.max(hit,hitBox(fx*q,fz*q,.46));
+  for(const c of ACT.phys()){const bk=isBike(c.k),cr=bk?.75:1.42;for(const q of[.6,-.6])for(const j of bk?[.4,-.4]:c.k==='limo'?[2.1,0,-2.1]:[1.35,-1.35]){const dx=P.x+fx*q-c.x-Math.sin(c.h)*j,dz=P.z+fz*q-c.z-Math.cos(c.h)*j,d=Math.hypot(dx,dz);if(d<cr&&d>.01){const nx=dx/d,nz=dz/d,g=cr-d,v=(P.vx-Math.sin(c.h)*c.v)*nx+(P.vz-Math.cos(c.h)*c.v)*nz;P.x+=nx*g*.9;P.z+=nz*g*.9;c.ox-=nx*g*.1;c.oz-=nz*g*.1;if(v<0){if(bk&&v<-3)c.tip=dx*fz-dz*fx>0?-1:1;if(-v>hit&&!bk){hitN[0]=nx;hitN[1]=nz}const f=bk?.35:.9;P.vx-=nx*v*f;P.vz-=nz*v*f;hit=Math.max(hit,-v*(bk?.4:1))}}}}
+  if(hit>2.5){blip(140,50,.18,Math.min(.35,hit*.03),'square');shake(Math.min(.4,hit*.03));ACT.L.story.bump(hit);if(ACT.L.pres)ACT.L.pres.bump(hit);if(hit>6.2)WK.crash(hit,hitN);dr=0;if(hit>Q.fall)return toss(hit)}
+  const slide=P.slip>3&&sp>5&&!up;if(slide||wheel&&R()<.2){const bx=P.x+fx*B.R,bz=P.z+fz*B.R;if(slide){dr+=P.slip*dt*6;drT=.7;skid(0,bx,bz);if(R()<dt*26)puff(bx,bz)}}else{unskid();if((drT-=dt)<0&&dr){if(dr>45){const m=ACT.L.earn(Math.round(dr/10)*5);pop('甩尾 +'+m+' 元')}dr=0}}}
+ // 摔車：人往前飛，車倒在地上
+ function toss(v,quiet){if(ACT.mode()!=='car'||H.dead>0)return;const l=Math.hypot(vx0,vz0),k=l>1?Math.min(1,15/l):1,s=R()<.5?1:-1;P.tip=s;P.wh=0;P.ln=0;P.vy=0;P.y=Math.max(0,surf(P.x,P.z,P.y+.05));const x=P.x,z=P.z,y=P.y,h=P.h;ACT.setMode('foot');ACT.setYaw(h,.16);Object.assign(H,{x:x-Math.sin(h)*.1,z:z-Math.cos(h)*.1,y:y+1.0,h,vx:vx0*k*.75,vz:vz0*k*.75,vy:3.5+Math.min(4,v*.16),on:false,tmb:1.25+Math.min(.9,v*.03),wep:H.wep});hiss(900,.3,.3,.7);blip(150,50,.3,.3,'square');shake(.35);if(!quiet){pop(v>20?'摔慘了！':'摔車了！');ACT.hurtMe(clamp((v-5)*1.15,3,34))}}
+ // 騎車時把主角擺上去
+ function pose(HR,dt){const B=BIKES[P.kind],sp=Math.hypot(P.vx,P.vz),q=rideAt({},P.kind,P.x,P.y,P.z,P.h,(P.wh||0)-P.sl,P.ln||0);P.tk=(P.tk??1)+((sp>4?1:.45)-(P.tk??1))*Math.min(1,dt*4);ridePose(HR.J,P.kind,{st:(P.st||0)*.34/(1+sp*.05),wh:Math.max(0,P.wh||0),ln:P.ln,foot:sp<1.4?1:0,tuck:P.tk});HR.g.position.set(q.x,q.y,q.z);HR.g.rotation.set(q.rx,q.h,q.rz);HR.g.visible=S.view!==2||S.mode!=='play';HR.vest.visible=H.ar>0;HR.helm.visible=HR.chute.visible=false;for(const k in HR.wp)HR.wp[k].visible=false}
+ return{drive,toss,pose}}
