@@ -102,8 +102,8 @@ function buildCity(scene){
  const out={};
  const asT=tex(512,512,(g,W,H)=>{g.fillStyle='#4a494e';g.fillRect(0,0,W,H);for(let i=0;i<26000;i++){g.fillStyle=pick(['#ffffff12','#00000022','#00000018','#ffffff0a']);g.fillRect(Math.random()*W,Math.random()*H,2,2)}g.strokeStyle='#00000030';g.lineWidth=2;for(let i=0;i<5;i++){g.beginPath();let x=Math.random()*W,y=Math.random()*H;for(let k=0;k<9;k++){g.lineTo(x,y);x+=Math.random()*50-25;y+=Math.random()*50-20}g.stroke()}},true);asT.repeat.set(44,44);
  const asphM=new T.MeshStandardMaterial({map:asT,color:'#a9a9b0',roughness:.78,metalness:0,envMapIntensity:.5}),asphalt=new T.Mesh(new T.PlaneGeometry(E*2,E*2),asphM);asphalt.rotation.x=-Math.PI/2;asphalt.receiveShadow=true;scene.add(asphalt);
- const paveT=tex(128,128,(g,W)=>{g.fillStyle='#fff';g.fillRect(0,0,W,W);g.strokeStyle='#0000002e';g.lineWidth=3;for(let i=0;i<=2;i++){g.strokeRect(i*64,0,64,64);g.strokeRect(i*64-32,64,64,64)}for(let i=0;i<500;i++){g.fillStyle='#0000000d';g.fillRect(Math.random()*W,Math.random()*W,3,3)}},true);
- const grT=tex(256,256,(g,W)=>{g.fillStyle='#fff';g.fillRect(0,0,W,W);for(let i=0;i<9000;i++){g.fillStyle=pick(['#00000020','#ffffff40','#5a7a3030']);g.fillRect(Math.random()*W,Math.random()*W,2,5)}},true);
+ const paveT=rectTex(128,128,(g,W)=>{g.fillStyle='#fff';g.fillRect(0,0,W,W);g.strokeStyle='#0000002e';g.lineWidth=3;for(let i=0;i<=2;i++){g.strokeRect(i*64,0,64,64);g.strokeRect(i*64-32,64,64,64)}for(let i=0;i<500;i++){g.fillStyle='#0000000d';g.fillRect(Math.random()*W,Math.random()*W,3,3)}},true);
+ const grT=rectTex(256,256,(g,W)=>{g.fillStyle='#fff';g.fillRect(0,0,W,W);for(let i=0;i<9000;i++){g.fillStyle=pick(['#00000020','#ffffff40','#5a7a3030']);g.fillRect(Math.random()*W,Math.random()*W,2,5)}},true);
  const paveM=new T.MeshLambertMaterial({vertexColors:true,map:paveT}),grM=new T.MeshLambertMaterial({vertexColors:true,map:grT});kinds.forEach(k=>scene.add(B[k].mesh(mats[k])));scene.add(shops.mesh(shopM),signs.mesh(signM),plain.mesh(new T.MeshLambertMaterial({vertexColors:true})),grass.mesh(grM,false),pave.mesh(paveM,false),marks.mesh(new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),false));
  const glowM=new T.MeshBasicMaterial({color:'#ffce85',toneMapped:false});scene.add(glow.mesh(glowM,false));
  const inst=(g,m,n,f,sh=true,keep=false,ro=0,ref)=>{const o=new T.InstancedMesh(g,m,n);for(let i=0;i<n;i++)f(i,o);o.frustumCulled=false;o.castShadow=sh;if(keep){NI.add(o);return o}
@@ -123,7 +123,7 @@ function buildCity(scene){
  // 路燈
  const lampG=merge([[new T.CylinderGeometry(.06,.1,7.4,8),'#3b3f44',M4(0,3.7,0)],[new T.CylinderGeometry(.04,.05,2.3,8),'#3b3f44',M4(0,7.5,1.05,Math.PI/2-.12)],[new T.BoxGeometry(.28,.1,.7),'#2c3035',M4(0,7.6,2.2)]]);
  const ang=l=>Math.atan2(l[2],l[3]);inst(lampG,vc(),lamps.length,(i,o)=>o.setMatrixAt(i,M4(lamps[i][0],.1,lamps[i][1],0,ang(lamps[i]))),true,false,0,LR);
- const dotT=tex(128,128,g=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'#fff');r.addColorStop(.25,'#ffffff90');r.addColorStop(.6,'#ffffff22');r.addColorStop(1,'#ffffff00');g.fillStyle=r;g.fillRect(0,0,128,128)});
+ const dotT=softTex(128,128,[255,255,255],(x,y)=>{const r=Math.hypot(x-64,y-64)/64,S=[[0,1],[.25,.565],[.6,.133],[1,0]];for(let i=1;i<4;i++)if(r<S[i][0])return S[i-1][1]+(S[i][1]-S[i-1][1])*(r-S[i-1][0])/(S[i][0]-S[i-1][0]);return 0});
  const poolM=new T.MeshBasicMaterial({map:dotT,color:'#ffb765',transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
  const pl=new T.PlaneGeometry(17,17);pl.rotateX(-Math.PI/2);
  // 路燈照在地上的光：人行道一片、馬路一片，都貼著地面，不會蓋到車子和人的下半部
