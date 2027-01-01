@@ -29,7 +29,10 @@ const deckGap=(x,z)=>{const l=DKH.get(dkKey(Math.floor(x/20),Math.floor(z/20)));
 function railAt(x,z,r,d){if(d.y<.7||d.m>=r)return[x,z,0];const k=(r-d.m)*Math.sign(d.lat||1);return[x-k*d.p.tz,z+k*d.p.tx,r-d.m]}
 const nearLand0=nearLand;nearLand=function(x,z,m,y){if(y!==undefined){const d=onDeck(x,z,y);if(d)return railAt(x,z,m,d)}return nearLand0(x,z,m)};
 /* 地面高度：路面 0、人行道和草地 0.15 */
-function groundY(x,z){if(Math.abs(x)<=226&&Math.abs(z)<=226&&!(z>219&&Math.abs(Math.abs(x)-140)<9)){const m=v=>{const q=((v+HALF)%PITCH+PITCH)%PITCH;return Math.min(q,PITCH-q)};return Math.min(m(x),m(z))>RW||Math.abs(x)>HALF+RW||Math.abs(z)>HALF+RW?.15:0}
+// 比較高的平台：[x0,z0,x1,z1,高度]
+const PADH=[[-192,369,-158,401.2,.65],[-183,368.4,-167,369,.47],[-184,367.3,-166,368.4,.32],[227,722.5,263,752.5,.35],[27,-168,43,-164,.32]];
+function groundY(x,z){for(const p of PADH)if(x>p[0]&&x<p[2]&&z>p[1]&&z<p[3])return p[4];if(z<-420&&z>-460){const d=Math.hypot(x,z+440);if(d<16)return d<15?.65:.65-(d-15)*.48}return gY0(x,z)}
+function gY0(x,z){if(Math.abs(x)<=226&&Math.abs(z)<=226&&!(z>219&&Math.abs(Math.abs(x)-140)<9)){const m=v=>{const q=((v+HALF)%PITCH+PITCH)%PITCH;return Math.min(q,PITCH-q)};return Math.min(m(x),m(z))>RW||Math.abs(x)>HALF+RW||Math.abs(z)>HALF+RW?.15:0}
  if(z<=226)return .17;const ax=Math.abs(Math.abs(x)-140);if(z<341)return ax<9||(z>301&&z<313&&x>-639&&x<330)||(z>320&&z<330&&Math.abs(x)>140&&Math.abs(x)<168)||(z>=313&&PARKR.some(i=>Math.abs(x-road(i))<9))?0:.15;
  if(!inTown(x,z))return .15;const m=v=>{const q=((v+HALF)%PITCH+PITCH)%PITCH;return Math.min(q,PITCH-q)};return Math.min(m(x),m(z))>RW?.15:0}
 const surf=(x,z,y)=>{if(y>-.5){const d=deckAt(x,z,y);if(d)return d.y}return landAt(x,z)?groundY(x,z):-3.5};

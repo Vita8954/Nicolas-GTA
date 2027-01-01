@@ -18,7 +18,7 @@ function posePerson(J,p,t){if(p.ride){ridePose(J,p.ride,{st:p.rs||0,wh:Math.max(
  J.armL.rotation.set(s*A*.85,0,.09);J.armR.rotation.set(-s*A*.85,0,-.09);J.foreL.rotation.x=J.foreR.rotation.x=-.18-run*1.25*w;J.torso.rotation.set(.03+run*.2*w,s*.12*w,0);J.hips.position.y=.95+Math.abs(c)*.035*w-(w?.02:0);if(!w)J.torso.scale.y=1;
  J.head.rotation.x=-run*.15*w+(p.nod||0);J.head.rotation.y=p.turn||0;
  if(p.air){J.legL.rotation.x=-.8;J.shinL.rotation.x=1.1;J.legR.rotation.x=.1;J.shinR.rotation.x=.7;J.armL.rotation.z=.7;J.armR.rotation.z=-.7}
- if(p.swim){J.torso.rotation.x=.9;J.armL.rotation.set(-1.9+Math.sin(t*4)*.9,0,.4);J.armR.rotation.set(-1.9-Math.sin(t*4)*.9,0,-.4);J.legL.rotation.x=.7+Math.sin(t*7)*.3;J.legR.rotation.x=.7-Math.sin(t*7)*.3;J.head.rotation.x=-.8}
+ if(p.swim||p.anim==='swim'){J.torso.rotation.x=.9;J.armL.rotation.set(-1.9+Math.sin(t*4)*.9,0,.4);J.armR.rotation.set(-1.9-Math.sin(t*4)*.9,0,-.4);J.legL.rotation.x=.7+Math.sin(t*7)*.3;J.legR.rotation.x=.7-Math.sin(t*7)*.3;J.head.rotation.x=-.8}
  if(p.chute){J.armL.rotation.set(-2.9,0,.35);J.armR.rotation.set(-2.9,0,-.35);J.legL.rotation.x=-.3;J.legR.rotation.x=.05}
  if(p.anim==='panic'){J.armL.rotation.set(-2.6+Math.sin(t*13)*.25,0,.35);J.armR.rotation.set(-2.6-Math.sin(t*13)*.25,0,-.35);J.foreL.rotation.x=J.foreR.rotation.x=-.5}
  if(p.anim==='hands'){J.armL.rotation.set(-2.7,0,.3);J.armR.rotation.set(-2.7,0,-.3);J.foreL.rotation.x=J.foreR.rotation.x=-.45;J.head.rotation.x=.12}
