@@ -2,7 +2,7 @@
    房主把收到的資料轉給所有人。畫面上的位置用 state（一直更新、舊的就丟掉），重要的事用 event（一定送到）。 */
 const NET=(()=>{
  const ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',PRE='nicolas-gta-v1-',MAX=4,L={};
- const VER=13;let uid='';try{uid=localStorage.getItem('net-id')||'';if(!uid){uid=[...crypto.getRandomValues(new Uint32Array(3))].map(v=>v.toString(36)).join('');localStorage.setItem('net-id',uid)}}catch{uid=Math.random().toString(36).slice(2)}
+ const VER=14;let uid='';try{uid=localStorage.getItem('net-id')||'';if(!uid){uid=[...crypto.getRandomValues(new Uint32Array(3))].map(v=>v.toString(36)).join('');localStorage.setItem('net-id',uid)}}catch{uid=Math.random().toString(36).slice(2)}
  const LOST=25000;// 名字：最多 8 個字，去掉奇怪的符號
  const nick=s=>[...String(s??'').normalize('NFC').replace(/[<>&"'`\\\p{C}\u2028\u2029]/gu,'').replace(/\s+/g,' ').trim()].slice(0,8).join('').trim(),only=(s,me)=>{s=nick(s);if(!s)return'';const u=new Set([...o.players].filter(([i])=>i!==me).map(([,q])=>q.nm));let r=s,k=2;while(u.has(r))r=[...s].slice(0,7).join('')+k++;return r};let mine='';try{mine=nick(localStorage.getItem('net-nick'))}catch{}
  const o={nick,mine:()=>mine,room:'',me:-1,uid,host:false,players:new Map(),on:(k,f)=>{(L[k]=L[k]||[]).push(f)},opts:{}};

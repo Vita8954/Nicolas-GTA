@@ -36,6 +36,42 @@ class Bld{constructor(){this.p=[];this.n=[];this.u=[];this.c=[];this.i=[]}
  flat(x0,z0,x1,z1,y,col,uv){this.quad([x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],[0,1,0],uv||[0,0,1,1],col)}
  mesh(m,shadow=true){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(this.u,2));g.setAttribute('color',new T.Float32BufferAttribute(this.c,3));g.setIndex(this.i);const o=new T.Mesh(g,m);o.castShadow=shadow;o.receiveShadow=true;this.o=o;return o}}
 const lin=h=>{const c=new T.Color(h);return[c.r,c.g,c.b]};
+// 四面牆：[起點x,z, 沿牆方向, 朝外方向, 長度]。順序：南(+z) 北 東(+x) 西
+const facesOf=(x0,z0,x1,z1)=>[[x0,z1,1,0,0,1,x1-x0],[x1,z0,-1,0,0,-1,x1-x0],[x1,z1,0,-1,1,0,z1-z0],[x0,z0,0,1,-1,0,z1-z0]];
+const hsh=(x,z)=>{let t=(Math.imul(Math.round(x*10)+40013,73856093)^Math.imul(Math.round(z*10)+90001,19349663))>>>0;t=Math.imul(t^t>>>15,1|t);t^=t+Math.imul(t^t>>>7,61|t);return(t^t>>>14)>>>0};
+// 一面牆。nb 是窗戶格數，0 表示整片沒有窗戶
+Bld.prototype.wall=function(f,y0,y1,c,uo=0,vo=0,nb){const[x,z,tx,tz,nx,nz,l]=f;if(nb===undefined)nb=Math.max(1,Math.round(l/3));this.quad([x,y0,z],[x+tx*l,y0,z+tz*l],[x+tx*l,y1,z+tz*l],[x,y1,z],[nx,0,nz],nb?[uo,vo,uo+nb/8,vo+(y1-y0)/28]:[0,-20,l/24,-20+(y1-y0)/28],c)};
+Bld.prototype.walls=function(x0,y0,z0,x1,y1,z1,c,topB,uo=0,vo=0,topC,skip=0){const u=uo+hsh(x0,z0)%40;facesOf(x0,z0,x1,z1).forEach((f,i)=>{if(!(skip>>i&1))this.wall(f,y0,y1,c,u+i*9,vo)});if(topB)topB.quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],[0,1,0],[0,0,1,1],topC||[.32,.32,.35])};
+/* 一樓：面對馬路的牆分成剛剛好的幾間店，每間都是完整的、門都進得去；其他牆就是牆。lob 有值就在中間留一段大樓大門 */
+function groundF(Q,x0,z0,x1,z1,y1,fs,c,so,lob=0){let j=Math.round(so*8);facesOf(x0,z0,x1,z1).forEach(f=>{const[x,z,tx,tz,nx,nz,l]=f;if(!fs.some(q=>q[0]===nx&&q[1]===nz)){Q.wall.wall(f,.15,y1,c,0,0,0);return}
+  const seg=[];if(lob){const w=(l-lob)/2;seg.push([0,w],[w+lob,w]);Q.glass.wall([x+tx*w,z+tz*w,tx,tz,nx,nz,lob],.15,y1,lin('#e9eef0'),hsh(x,z)%30,0,2);const g=Q.glass,n=g.u.length;if(!Bld.mute){g.u[n-1]=g.u[n-3]=.125}if(BDI)BDI.lob.push([f,w,lob])}else{const n=Math.max(1,Math.round(l/SHOPW));for(let i=0;i<n;i++)seg.push([l*i/n,l/n])}
+  const yt=Math.min(4.4,y1);for(const[a,w]of seg){const du=x+tx*(a+w*.79)+nx*.9,dv=z+tz*(a+w*.79)+nz*.9;if(!Bld.mute)for(let n=0;n<4&&doors.some(d=>d.k===j%8&&Math.abs(d.x-du)<10.5&&Math.abs(d.z-dv)<10.5);n++)j++;const k=j++%8,uv=shopUV(k),p=(u,y)=>[x+tx*u,y,z+tz*u];Q.shops.quad(p(a,.15),p(a+w,.15),p(a+w,yt),p(a,yt),[nx,0,nz],uv);if(y1>yt+.01)Q.wall.wall([x+tx*a,z+tz*a,tx,tz,nx,nz,w],yt,y1,c,0,0,0);if(Bld.mute)continue;if(BDI)BDI.gs.push([f,a,w,k]);const u=a+w*.79;doors.push({x:x+tx*u+nx*.9,z:z+tz*u+nz*.9,nx,nz,k})}});
+ Q.plain.quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],[0,1,0],[0,0,1,1],lin('#d8cdbc'))}
+/* 高樓：五種形狀。同一個街區的四棟都不一樣 */
+function towerKind(cx,cz){const a=Math.round((cx+175)/70),b=Math.round((cz+175)/70);return(hsh(a*70,b*70)%5+(cx>a*70-175?1:0)+(cz>b*70-175?2:0))%5}
+function towerGeo(Q,cx,cz,s,h,st,TS,red){const ty=towerKind(cx,cz),H=hsh(cx,cz),P=BDI?BDI.P:[],q=s/2,pl=Q.plain,sw=H>>3&1,pk=(...a)=>lin(a[(H>>>5)%a.length]);h=4.8+3.5*Math.round((h-4.8)/3.5);
+ const wl=lin(['#cdb694','#a07f6b','#9aa2a8','#b89a80','#7f8890'][H%5]),GC=lin(['#cfdade','#5f6c7a','#b4ccbc','#8f7660','#cfdade','#6a7f8c'][(H>>>4)%6]),W=lin('#c4c0b6'),G=lin('#8f9498'),D=lin('#3d4248');
+ // 一塊：rect 是相對中心的範圍，swap 時 x、z 對調；mask 是不用畫的面
+ const box=(k,x0,z0,x1,z1,y0,y1,c,mask=0,top=1)=>{if(sw){[x0,z0,x1,z1]=[z0,x0,z1,x1];mask=(mask&1?4:0)|(mask&2?8:0)|(mask&4?1:0)|(mask&8?2:0)}const a=[cx+x0,cz+z0,cx+x1,cz+z1],u=hsh(a[0]+y0,a[1])%40;facesOf(...a).forEach((f,i)=>{if(mask>>i&1)return;const nb=Math.round(f[6]/3);Q[k].wall(f,y0,y1,c,u+i*9,0,f[6]<2.4?0:nb);P.push([f,y0,y1,f[6]<2.4?0:nb,k])});if(top)pl.quad([a[0],y1,a[3]],[a[2],y1,a[3]],[a[2],y1,a[1]],[a[0],y1,a[1]],[0,1,0],[0,0,1,1],[.42,.42,.44])};
+ const pb=(x0,y0,z0,x1,y1,z1,c)=>{if(sw)[x0,z0,x1,z1]=[z0,x0,z1,x1];pl.box(cx+x0,y0,cz+z0,cx+x1,y1,cz+z1,1,1,c,pl,0,0,c);pl.quad([cx+x0,y0,cz+z0],[cx+x1,y0,cz+z0],[cx+x1,y0,cz+z1],[cx+x0,y0,cz+z1],[0,-1,0],[0,0,1,1],c.map(v=>v*.6))};
+ const ring=(x0,z0,x1,z1,y,t,w,c)=>{pb(x0,y,z0,x1,y+t,z0+w,c);pb(x0,y,z1-w,x1,y+t,z1,c);pb(x0,y,z0+w,x0+w,y+t,z1-w,c);pb(x1-w,y,z0+w,x1,y+t,z1-w,c)};
+ const roofD=(x0,z0,x1,z1,y)=>{ring(x0,z0,x1,z1,y,1,.3,lin('#a9a59c'));const w=x1-x0,d=z1-z0;pb(x0+w*.3,y,z0+d*.3,x0+w*.3+w*.34,y+3,z0+d*.3+d*.36,W);if(BDI){const r=sw?[z0,x0,z1,x1]:[x0,z0,x1,z1],m=sw?[z0+d*.3,x0+w*.3,z0+d*.66,x0+w*.64]:[x0+w*.3,z0+d*.3,x0+w*.64,z0+d*.66];BDI.top=[cx+r[0],cz+r[1],cx+r[2],cz+r[3],y];BDI.rf=[[cx+m[0],cz+m[1],cx+m[2],cz+m[3]]]}};
+ const name=(i,y,hh,fs)=>{if(!Q.names||Bld.mute)return;for(const[nx,nz]of fs){const w=hh*.94,o=q+.32,tx=nz,tz=-nx,x=cx+nx*o-tx*w/2,z=cz+nz*o-tz*w/2;Q.names.quad([x,y,z],[x+tx*w,y,z+tz*w],[x+tx*w,y+hh,z+tz*w],[x,y+hh,z],[nx,0,nz],BRDUV(912+i*208,206));const a=q+.06,b=q+.3,hw=w/2+.12,X0=nx?cx+Math.min(nx*a,nx*b):cx-hw,X1=nx?cx+Math.max(nx*a,nx*b):cx+hw,Z0=nz?cz+Math.min(nz*a,nz*b):cz-hw,Z1=nz?cz+Math.max(nz*a,nz*b):cz+hw;pl.box(X0,y-.12,Z0,X1,y+hh+.12,Z1,1,1,D,pl,0,0,D)}};
+ if(BDI)BDI.tt=ty;
+ if(ty===0){ // 玻璃辦公大樓：一層一層縮，樓頂有大框架
+  let y=4.8,e=q;const S=st.map(f=>4.8+3.5*Math.round((h*f-4.8)/3.5));S.forEach((y1,i)=>{TS.push([y1,i*1.7]);box('glass',-e,-e,e,e,y,y1,GC);if(i<S.length-1)ring(-e,-e,e,e,y1,.7,.3,W);y=y1;e-=1.7});e+=1.7;roofD(-e+.3,-e+.3,e-.3,e-.3,h);for(const a of[-1,1])for(const b of[-1,1])pb(a*(e-.35)-.35,h,b*(e-.35)-.35,a*(e-.35)+.35,h+5.5,b*(e-.35)+.35,W);ring(-e,-e,e,e,h+4.9,.7,.7,W);red.push([cx,h+12,cz]);pb(-.15,h+3,-.15,.15,h+12,.15,lin('#c04a3a'))}
+ else if(ty===1){ // 磁磚住宅大樓：兩邊凸出來，中間是陽台，樓頂有造型拱架
+  const w=Math.round(s*.34/3)*3||6,d=1.9,m=q-w;TS.push([h,0]);const ub=lin(FBASE.tile),c2=pk('#c9b596','#96694f','#8b9398','#a98a70','#7d6257').map((v,i)=>v/ub[i]);box('tile',-q,-q,-m,q,4.8,h,c2,4);box('tile',m,-q,q,q,4.8,h,c2,8);box('balcony',-m,-q+d,m,q-d,4.8,h,W,12);for(const a of[-1,1]){const r=a<0?[-q,-q,-m,q]:[m,-q,q,q],A=sw?[cx+r[1],cz+r[0],cx+r[3],cz+r[2]]:[cx+r[0],cz+r[1],cx+r[2],cz+r[3]];Q.tile.wall(facesOf(...A)[sw?(a<0?0:1):(a<0?2:3)],4.8,h,c2,0,0,0)}
+  roofD(-m,-q+d,m,q-d,h);for(const a of[-1,1]){ring(a<0?-q:m,-q,a<0?-m:q,q,h,1.1,.3,c2);const x0=a<0?-q+.5:m+.5,x1=a<0?-m-.5:q-.5;for(const z of[-q+.5,-q*.34,q*.34,q-.5]){pb(x0,h,z-.35,x0+.7,h+5,z+.35,W);pb(x1-.7,h,z-.35,x1,h+5,z+.35,W);pb(x0,h+5,z-.35,x1,h+5.7,z+.35,W)}pb(x0,h+5.7,-q+.15,x0+.7,h+6.2,q-.15,lin('#a8553f'));pb(x1-.7,h+5.7,-q+.15,x1,h+6.2,q-.15,lin('#a8553f'))}pb(-m,h+3.6,-1,m,h+4.3,1,lin('#a8553f'));red.push([cx,h+6.6,cz])}
+ else if(ty===2){ // 飯店：下面寬、上面窄，最上面兩層是景觀餐廳，有大名字
+  const yp=4.8+3.5*3,yt=h-7;TS.push([yp,0],[h,1.4]);box('strip',-q,-q,q,q,4.8,yp,wl);ring(-q,-q,q,q,yp,1,.3,W);box('strip',-q+2.2,-q+1.2,q-2.2,q-1.2,yp,yt,wl);pb(-q+.9,yt,-q+.3,q-.9,yt+.5,q-.3,W);box('glass',-q+1.3,-q+.7,q-1.3,q-.7,yt+.5,h,lin('#f2ead8'));pb(-q+.3,h,-q-.1,q-.3,h+.55,q+.1,W);roofD(-q+1.6,-q+1,q-1.6,q-1,h+.55);name(H%2,yp-3.1,2.5,Q.out);red.push([cx,h+5,cz])}
+ else if(ty===3){ // 切角玻璃大樓：八個面，兩段往上縮，加尖塔
+  const oc=(e,y0,y1,c,t)=>{const k=e*.38,p=[[-e+k,e],[e-k,e],[e,e-k],[e,-e+k],[e-k,-e],[-e+k,-e],[-e,-e+k],[-e,e-k]],u=hsh(cx+y0,cz)%40;for(let i=0;i<8;i++){const a=p[i],b=p[(i+1)%8],l=Math.hypot(b[0]-a[0],b[1]-a[1]),tx=(b[0]-a[0])/l,tz=(b[1]-a[1])/l,f=[cx+a[0],cz+a[1],tx,tz,-tz,tx,l],nb=Math.max(1,Math.round(l/3));if(t)pl.wall(f,y0,y1,c,0,0,0);else{Q.glass.wall(f,y0,y1,c,u+i*9,0,nb);P.push([f,y0,y1,nb,'glass'])}}for(const[a,b,c_]of[[0,1,2],[0,2,3],[0,3,4],[0,4,5],[0,5,6],[0,6,7]]){const A=p[a],B=p[b],C=p[c_];pl.quad([cx+A[0],y1,cz+A[1]],[cx+B[0],y1,cz+B[1]],[cx+C[0],y1,cz+C[1]],[cx+C[0],y1,cz+C[1]],[0,1,0],[0,0,1,1],t?c:[.42,.42,.44])}};
+  const y1=4.8+3.5*Math.round((h*.78-4.8)/3.5);TS.push([y1,0],[h,1.8]);oc(q,4.8,y1,GC);oc(q+.35,y1,y1+.9,W,1);oc(q-1.8,y1+.9,h,GC);oc(q-1.45,h,h+.9,W,1);oc(q*.45,h+.9,h+4.4,W,1);if(BDI){BDI.top=null}pb(-.5,h+4.4,-.5,.5,h+9,.5,W);pb(-.16,h+9,-.16,.16,h+17,.16,lin('#c04a3a'));red.push([cx,h+17.2,cz])}
+ else{ // 雙塔：中間挖空，用兩段空橋接起來
+  const yp=4.8+3.5*2,w=Math.round(s*.35/3)*3||6,m=q-w,b0=4.8+3.5*Math.round((h*.46-4.8)/3.5),t0=h-7;TS.push([h,0]);box('strip',-q,-q,q,q,4.8,yp,wl);ring(-q,-q,q,q,yp,1,.3,W);for(const a of[-1,1]){box('strip',a<0?-q:m,-q,a<0?-m:q,q,yp,h,wl,0);ring(a<0?-q:m,-q,a<0?-m:q,q,h,1,.3,W)}box('glass',-m,-q+1.6,m,q-1.6,b0,b0+7,lin('#e6eef2'),12);pb(-m,b0-.6,-q+1.3,m,b0,q-1.3,W);pb(-m,b0+7,-q+1.3,m,b0+7.5,q-1.3,lin('#6fa152'));box('glass',-m,-q+1,m,q-1,t0,h,lin('#e6eef2'),12);pb(-m,t0-.6,-q+.7,m,t0,q-.7,W);roofD(-q+.3,-q+.3,-m-.3,q-.3,h);pb(-m,h,-1.2,m,h+2.6,1.2,W);name(2,yp-2.9,2.3,Q.out);red.push([cx,h+4,cz])}
+ return h}
+
 
 function facade(kind){const S=512,B=8,F=8,bw=S/B,fh=S/F;
  const day=document.createElement('canvas'),nt=document.createElement('canvas');day.width=day.height=nt.width=nt.height=S;const g=day.getContext('2d'),e=nt.getContext('2d');
@@ -52,7 +88,7 @@ function facade(kind){const S=512,B=8,F=8,bw=S/B,fh=S/F;
   if(lit){e.globalAlpha=.45+rnd()*.55;e.fillStyle=lc;e.fillRect(...r);e.globalAlpha=1;e.fillStyle='#0009';if(kind!=='glass')e.fillRect(r[0]+r[2]/2-1.5,r[1],3,r[3]);if(rnd()<.4)e.fillRect(r[0],r[1],r[2]*.4,r[3])}}
  const mk=(c,s)=>{const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.encoding=T.sRGBEncoding;t.anisotropy=8;return t};
  const o={map:mk(day),emissiveMap:mk(nt),emissive:'#fff',emissiveIntensity:0,vertexColors:true};
- return kind==='glass'?new T.MeshStandardMaterial({...o,metalness:.75,roughness:.18,envMapIntensity:1.1}):new T.MeshLambertMaterial(o)}
+ return facMat(kind,o)}
 
 const SHOPS=[['阿海牛肉麵','#c8321f'],['星光茶飲','#e8a11c'],['落日書店','#2c5d63'],['浪花洗衣','#3a86a8'],['轉角咖啡','#6a4330'],['黑潮唱片','#2b2230'],['好日子便當','#d9591b'],['燈塔藥局','#2f8f6b']];
 function shopTex(){const W=2048,H=256,w=W/8,a=document.createElement('canvas'),b=document.createElement('canvas');a.width=b.width=W;a.height=b.height=H;const g=a.getContext('2d'),e=b.getContext('2d');e.fillStyle='#000';e.fillRect(0,0,W,H);
@@ -66,7 +102,8 @@ function signTex(){return tex(1024,512,(g,W,H)=>{const w=W/12,cs=['#d23a24','#f0
 function buildCity(scene){
  const kinds=['glass','balcony','brick','strip','tile'],mats=Object.fromEntries(kinds.map(k=>[k,facade(k)])),B=Object.fromEntries(kinds.map(k=>[k,new Bld()]));
  const NI=new T.Group(),NG=new T.Group();NG.add(NI);scene.add(NG);const plain=new Bld(),shops=new Bld(),signs=new Bld(),marks=new Bld(),grass=new Bld(),pave=new Bld(),glow=new Bld();
- const shopM=shopTex(),signT=signTex(),signM=new T.MeshLambertMaterial({map:signT,emissiveMap:signT,emissive:'#fff',emissiveIntensity:.05});
+ const shopM=shopArt(),brdM=signArt(),names=new Bld(),signT=signTex(),signM=new T.MeshLambertMaterial({map:signT,emissiveMap:signT,emissive:'#fff',emissiveIntensity:.05});
+ FACU.uRm.value=roomArt();seed=914242023;// 街道的排法跟以前一模一樣
  const trees=[],palms=[],lamps=[];
  const tints=['#ffffff','#f3e2cf','#d9e3e4','#ecd3c4','#dfe2d2','#f4ecd8'].map(lin);
  const solid=(x0,z0,x1,z1,h=6)=>solids.push([x0,z0,x1,z1,h]);
@@ -76,18 +113,16 @@ function buildCity(scene){
  const tanks=[];
  function building(...a){const[x0,z0,x1,z1,h,kind]=a;wreckable([B[kind],shops,plain,signs],x0,z0,x1,z1,h,()=>building_(...a))}
  function building_(x0,z0,x1,z1,h,kind,faces){const c=pick(tints),b=B[kind],base=4.4,uo=(rnd()*8|0)/8,vo=(rnd()*8|0)/8;
-  const so=(rnd()*8|0)/8;BDI={t:0,kind,c,so,f:faces,sg:[],rf:[]};shops.box(x0-.12,.15,z0-.12,x1+.12,base,z1+.12,64,base-.15,undefined,plain,so,0,lin('#d8cdbc'));regDoors(x0-.12,z0-.12,x1+.12,z1+.12,so,faces);
-  b.box(x0,base,z0,x1,h,z1,24,28,c,plain,uo,vo);roof(x0,z0,x1,z1,h);solid(x0,z0,x1,z1,h);
+  const so=(rnd()*8|0)/8;BDI={t:0,kind,c,so,f:faces,sg:[],rf:[],gs:[],lob:[]};groundF({shops,wall:b,plain},x0-.12,z0-.12,x1+.12,z1+.12,base,faces,c,so);
+  b.walls(x0,base,z0,x1,h,z1,c,plain,uo,vo);roof(x0,z0,x1,z1,h);solid(x0,z0,x1,z1,h);
   // 直式招牌
   if(h>12)for(const f of faces)if(rnd()<.8){const k=rnd()*12|0,y0=5.2+rnd()*2,H=4.6,u=k/12,uv=[u,0,u+1/12,1],o=1.15,W=1.15;const px=f[0]?(f[0]>0?x1:x0):x0+1+rnd()*(x1-x0-2),pz=f[1]?(f[1]>0?z1:z0):z0+1+rnd()*(z1-z0-2);BDI.sg.push([px,pz,f[0],f[1],y0,4.6,1.15]);
    if(f[0]){const a=px+f[0]*.1,b2=a+f[0]*W,l=Math.min(a,b2),r=Math.max(a,b2);signs.quad([l,y0,pz+.08],[r,y0,pz+.08],[r,y0+H,pz+.08],[l,y0+H,pz+.08],[0,0,1],uv);signs.quad([r,y0,pz-.08],[l,y0,pz-.08],[l,y0+H,pz-.08],[r,y0+H,pz-.08],[0,0,-1],uv)}
    else{const a=pz+f[1]*.1,b2=a+f[1]*W,l=Math.min(a,b2),r=Math.max(a,b2);signs.quad([px+.08,y0,r],[px+.08,y0,l],[px+.08,y0+H,l],[px+.08,y0+H,r],[1,0,0],uv);signs.quad([px-.08,y0,l],[px-.08,y0,r],[px-.08,y0+H,r],[px-.08,y0+H,l],[-1,0,0],uv)}}
   moreSigns(signs,x0,z0,x1,z1,h,faces)}
- function tower(cx,cz,s,h,out=[]){const st=[];wreckable([B.glass,B.strip,shops,plain],cx-s/2,cz-s/2,cx+s/2,cz+s/2,h,()=>tower_(cx,cz,s,h,out,st),st)}
- function tower_(cx,cz,s,h,out,TS){const k=rnd()<.7?'glass':'strip',c=pick(tints),b=B[k],u=(rnd()*8|0)/8;let y=4.8,q=s/2;
-  const so=(rnd()*8|0)/8;BDI={t:1,kind:k,c,so,f:out,TS,rf:[]};shops.box(cx-q-.1,.15,cz-q-.1,cx+q+.1,4.8,cz+q+.1,64,4.65,undefined,plain,so,0,lin('#cfd2d4'));regDoors(cx-q-.1,cz-q-.1,cx+q+.1,cz+q+.1,so,out);solid(cx-q,cz-q,cx+q,cz+q,h);
-  const st=rnd()<.6?[.62,.85,1]:[1];st.forEach((f,i)=>{const y1=h*f;TS.push([y1,i*1.7]);b.box(cx-q,y,cz-q,cx+q,y1,cz+q,24,28,c,plain,u,0);if(i===st.length-1)roof(cx-q,cz-q,cx+q,cz+q,y1);y=y1;q-=1.7});
-  plain.box(cx-.15,h,cz-.15,cx+.15,h+9,cz+.15,1,1,lin('#c04a3a'));red.push([cx,h+9.2,cz])}
+ function tower(cx,cz,s,h,out=[]){const st=[];wreckable([B.glass,B.strip,B.tile,B.balcony,shops,plain,names],cx-s/2,cz-s/2,cx+s/2,cz+s/2,4.8+3.5*Math.round((h-4.8)/3.5),()=>tower_(cx,cz,s,h,out,st),st)}
+ function tower_(cx,cz,s,h,out,TS){/* 亂數照以前的順序用掉，街道才不會變 */const m0=Bld.mute,t0=tanks.length;Bld.mute=true;rnd();const c=pick(tints);rnd();const so=(rnd()*8|0)/8,st=rnd()<.6?[.62,.85,1]:[1];roof(cx-s/2,cz-s/2,cx+s/2,cz+s/2,h);Bld.mute=m0;tanks.length=t0;const q=s/2;
+  BDI={t:1,c,so,f:out,TS,rf:[],gs:[],lob:[],P:[]};groundF({shops,wall:B.tile,glass:B.glass,plain},cx-q-.1,cz-q-.1,cx+q+.1,cz+q+.1,4.8,out,lin('#d9d2c6'),so,5.6);solid(cx-q,cz-q,cx+q,cz+q,4.8+3.5*Math.round((h-4.8)/3.5));towerGeo({...B,plain,names,out},cx,cz,s,h,st,TS,red)}
  const red=[],ponds=[];let wheelAt,garage;
  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const cx=road(c)+35,cz=road(r)+35,k=PLAN[r][c],S=26,I=21.6;
   pave.box(cx-S,0,cz-S,cx+S,.15,cz+S,2,2,lin('#c9c0b4'),pave,0,0);// 人行道
@@ -98,7 +133,7 @@ function buildCity(scene){
   if(k==='T')[-1,1].forEach(i=>[-1,1].forEach(j=>tower(cx+i*11.2,cz+j*11.2,17+rnd()*3,40+rnd()*62,[[i,0],[0,j]])));
   if(k==='P'){grass.flat(cx-I,cz-I,cx+I,cz+I,.2,lin('#6f9a4d'),[0,0,10,10]);plain.flat(cx-1.6,cz-I,cx+1.6,cz+I,.23,lin('#dcc9a6'));plain.flat(cx-I,cz-1.6,cx+I,cz+1.6,.235,lin('#dcc9a6'));for(let i=0;i<20;i++){const x=cx+(rnd()*2-1)*19,z=cz+(rnd()*2-1)*19;if(Math.abs(x-cx)>3.4&&Math.abs(z-cz)>3.4&&Math.hypot(x-cx-9,z-cz-9)>7)trees.push([x,z,1.1+rnd()*.7])}ponds.push([cx+9,cz+9])}
   if(k==='L'){// 地標：落日塔
-   let q=13,y=.15;solid(cx-13,cz-13,cx+13,cz+13,135);shops.box(cx-13.1,.15,cz-13.1,cx+13.1,5.5,cz+13.1,64,5.35,undefined,plain,0,0,lin('#e6d9c4'));y=5.5;for(let i=0;i<9;i++){const h=14.4;B.glass.box(cx-q+1,y,cz-q+1,cx+q-1,y+h,cz+q-1,24,28,lin('#ffd9b8'),plain,0,0);plain.box(cx-q,y+h-1.1,cz-q,cx+q,y+h,cz+q,1,1,lin('#e9c08a'),plain,0,0,lin('#e9c08a'));glow.box(cx-q-.05,y+h-1.3,cz-q-.05,cx+q+.05,y+h-1.12,cz+q+.05);y+=h;q-=1.05}plain.box(cx-.5,y,cz-.5,cx+.5,y+26,cz+.5,1,1,lin('#e9c08a'));red.push([cx,y+26.4,cz])}
+   let q=13,y=.15;solid(cx-13,cz-13,cx+13,cz+13,135);BDI={gs:[],lob:[]};groundF({shops,wall:B.strip,plain},cx-13.1,cz-13.1,cx+13.1,cz+13.1,5.5,[[1,0],[-1,0],[0,1],[0,-1]],lin('#e6d9c4'),0);if(!Bld.mute)XB.push({x0:cx-13.1,z0:cz-13.1,x1:cx+13.1,z1:cz+13.1,h:5.5,D:{t:4,gs:BDI.gs,lob:[]}});BDI=null;y=5.5;for(let i=0;i<9;i++){const h=14.4;B.glass.box(cx-q+1,y,cz-q+1,cx+q-1,y+h,cz+q-1,24,28,lin('#ffd9b8'),plain,0,0);plain.box(cx-q,y+h-1.1,cz-q,cx+q,y+h,cz+q,1,1,lin('#e9c08a'),plain,0,0,lin('#e9c08a'));glow.box(cx-q-.05,y+h-1.3,cz-q-.05,cx+q+.05,y+h-1.12,cz+q+.05);y+=h;q-=1.05}plain.box(cx-.5,y,cz-.5,cx+.5,y+26,cz+.5,1,1,lin('#e9c08a'));red.push([cx,y+26.4,cz])}
   if(k==='F'){plain.flat(cx-I,cz-I,cx+I,cz+I,.2,lin('#e3cfae'));for(let i=0;i<8;i++)glow.box(cx-20+i*5.5,2.6,cz+18,cx-17+i*5.5,2.75,cz+20);for(let i=0;i<7;i++){const x=cx-20+i*5.8,c2=lin(['#d8452f','#f0b23a','#2f8790'][i%3]);plain.box(x,.2,cz+17,x+4,2.6,cz+20.5,1,1,lin('#f2e6cf'));plain.box(x-.3,2.6,cz+16.2,x+4.3,3,cz+20.9,1,1,c2,plain,0,0,c2);solid(x,cz+17,x+4,cz+20.5)}solid(cx-6,cz-3,cx+6,cz+3,46);wheelAt=[cx,cz]}
   if(k==='G'){building(cx+2,cz-I,cx+I,cz+I,13,'strip',[]);garage=[cx,cz]}
   // 行道樹與路燈
@@ -123,7 +158,7 @@ function buildCity(scene){
  const asphM=new T.MeshStandardMaterial({map:asT,color:'#a9a9b0',roughness:.78,metalness:0,envMapIntensity:.5}),asphalt=new T.Mesh(new T.PlaneGeometry(E*2,E*2),asphM);asphalt.rotation.x=-Math.PI/2;asphalt.receiveShadow=true;scene.add(asphalt);
  const paveT=rectTex(128,128,(g,W)=>{g.fillStyle='#fff';g.fillRect(0,0,W,W);g.strokeStyle='#0000002e';g.lineWidth=3;for(let i=0;i<=2;i++){g.strokeRect(i*64,0,64,64);g.strokeRect(i*64-32,64,64,64)}for(let i=0;i<500;i++){g.fillStyle='#0000000d';g.fillRect(Math.random()*W,Math.random()*W,3,3)}},true);
  const grT=rectTex(256,256,(g,W)=>{g.fillStyle='#fff';g.fillRect(0,0,W,W);for(let i=0;i<9000;i++){g.fillStyle=pick(['#00000020','#ffffff40','#5a7a3030']);g.fillRect(Math.random()*W,Math.random()*W,2,5)}},true);
- const paveM=new T.MeshLambertMaterial({vertexColors:true,map:paveT}),grM=new T.MeshLambertMaterial({vertexColors:true,map:grT});kinds.forEach(k=>scene.add(B[k].mesh(mats[k])));scene.add(shops.mesh(shopM),signs.mesh(signM),plain.mesh(new T.MeshLambertMaterial({vertexColors:true})),grass.mesh(grM,false),pave.mesh(paveM,false),marks.mesh(new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),false));
+ const paveM=new T.MeshLambertMaterial({vertexColors:true,map:paveT}),grM=new T.MeshLambertMaterial({vertexColors:true,map:grT});kinds.forEach(k=>scene.add(B[k].mesh(mats[k])));scene.add(names.mesh(brdM),shops.mesh(shopM),signs.mesh(signM),plain.mesh(new T.MeshLambertMaterial({vertexColors:true})),grass.mesh(grM,false),pave.mesh(paveM,false),marks.mesh(new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),false));
  const glowM=new T.MeshBasicMaterial({color:'#ffce85',toneMapped:false});scene.add(glow.mesh(glowM,false));
  const inst=(g,m,n,f,sh=true,keep=false,ro=0,ref)=>{const o=new InstG(g,m,n,f,sh,ro);if(ref)for(let i=0;i<n;i++)ref[i]=o.map[i];NI.add(o);return o};
  const vc=o=>new T.MeshLambertMaterial({vertexColors:true,...o});
@@ -170,7 +205,7 @@ function buildCity(scene){
  tl.forEach((q,i)=>{const e=tm[i].elements;WRK.it.push({k:'pole',x:e[12],z:e[14],y:.1,s:1,a:Math.atan2(e[8],e[0]),r:[QR[i],[bulbs,i*3],[bulbs,i*3+1],[bulbs,i*3+2]]})});
  const LC=[['r','#ff2a1c','#2c0806'],['y','#ffb31a','#2b2006'],['g','#2cf08c','#06281a']].map(([k,a,b])=>[k,new T.Color(a),new T.Color(b)]);let lastSig='';
  const signal=(i,j,axis,t)=>{if(j===7)return'g';const c=(t+((i+j)%2)*9)%18,a=axis?(c+9)%18:c;return a<7?'g':a<8.4?'y':'r'};
- return{treeG,asphM,paveM,grM,tankG,tankM,lampG,poolG:pl,poolS,poleG:pg2,LC,nightK:0,NI,doors,trees,sea,palmMesh:(n,f)=>{const o=new InstG(palmG,palmM,n,f);scene.add(o);return o},mats,shopM,signM,poolM,lampGlow,redM,seaM,nrm,hillM,glowM,rimM,cab,garage,dotT,signal,DIR,
+ return{treeG,asphM,paveM,grM,tankG,tankM,lampG,poolG:pl,poolS,poleG:pg2,LC,nightK:0,NI,doors,trees,sea,palmMesh:(n,f)=>{const o=new InstG(palmG,palmM,n,f);scene.add(o);return o},mats,shopM,brdM,signM,poolM,lampGlow,redM,seaM,nrm,hillM,glowM,rimM,cab,garage,dotT,signal,DIR,
   tick(dt,t){wheelR.rotation.z=t*.06;cab.forEach((c,i)=>{const a=t*.06+i*Math.PI/8;c.position.set(Math.cos(a)*20,Math.sin(a)*20-1.3,0)});nrm.offset.set(t*.004,t*.0026);
    const key=signal(0,0,0,t)+signal(0,0,1,t)+signal(0,1,0,t)+signal(0,1,1,t);if(key!==lastSig){lastSig=key;tl.forEach(([i,j,k],n)=>{const s=signal(i,j,k%2,t);LC.forEach(([q,a,b],m)=>bulbs.setColorAt(n*3+m,q===s?a:b))});bulbs.instanceColor.needsUpdate=true}}}
 }
