@@ -8,7 +8,7 @@ const PADS={tank:[352,34,-QX],jet:[318,-72,QX],sub:[17,250,QX*2],rocket:[0,-440,
 function landAt(x,z,m=0){for(const l of LANDS)if(x>l[0]+m&&x<l[2]-m&&z>l[1]+m&&z<l[3]-m)return true;return false}
 function nearLand(x,z,m){let b=null,bd=1e9;for(const l of LANDS){const cx=Math.max(l[0]+m,Math.min(l[2]-m,x)),cz=Math.max(l[1]+m,Math.min(l[3]-m,z)),d=Math.hypot(cx-x,cz-z);if(d<bd){bd=d;b=[cx,cz]}}return[b[0],b[1],bd]}
 function buildPlaces(scene,city){
- const p=new Bld(),gr=new Bld(),br=new Bld(),st=new Bld(),gl=new Bld(),pv=new Bld(),mk=new Bld(),lum=new Bld(),W=lin('#f3efe6'),R=lin('#b5523f'),K=lin('#2b2e34'),C=lin('#c3bfb6'),AS=lin('#56565c'),out={};
+ const p=new Bld(),gr=new Bld(),br=recWall(new Bld(),'brick'),st=recWall(new Bld(),'strip'),gl=new Bld(),pv=new Bld(),mk=new Bld(),lum=new Bld(),W=lin('#f3efe6'),R=lin('#b5523f'),K=lin('#2b2e34'),C=lin('#c3bfb6'),AS=lin('#56565c'),out={};
  const box=(x0,y0,z0,x1,y1,z1,c,t)=>p.box(x0,y0,z0,x1,y1,z1,1,1,c,p,0,0,t||c),cb=(x,y,z,w,h,d,c,t)=>box(x-w/2,y,z-d/2,x+w/2,y+h,z+d/2,c,t),sol=(x0,z0,x1,z1,h=6)=>solids.push([x0,z0,x1,z1,h]),flat=(b,x0,z0,x1,z1,y,c,u=1)=>b.flat(x0,z0,x1,z1,y,c,[0,0,(x1-x0)/u,(z1-z0)/u]);
  const add=(L,m,x=0,y=0,z=0,h=0)=>{const o=new T.Mesh(Array.isArray(L)?merge(L):L,m);o.position.set(x,y,z);o.rotation.y=h;o.castShadow=o.receiveShadow=true;scene.add(o);return o};
  const vm=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:.15,envMapIntensity:.8});
@@ -69,6 +69,6 @@ function buildPlaces(scene,city){
  const mf=new T.Matrix4(),me=new T.Euler(),mq=new T.Quaternion(),mv=new T.Vector3(),ms=new T.Vector3();out.fish=(t,fx,fz)=>{for(let i=0;i<260;i++){const s=i/26|0,a=t*(.12+s*.012)*(s%2?1:-1)+s*1.7,R=26+s*9,j=i%26,x=fx+Math.sin(a)*R+Math.sin(j*2.4+t*.6)*4.5,z=fz+Math.cos(a)*R+Math.cos(j*1.7+t*.5)*4.5,y=-12-s*3.1+Math.sin(j+t)*2;mq.setFromEuler(me.set(0,a+(s%2?QX:-QX)+Math.sin(t*7+j)*.18,0));fi.setMatrixAt(i,mf.compose(mv.set(x,Math.min(-4,y),z),mq,ms.setScalar(1.3+(s%3)*.6)))}fi.instanceMatrix.needsUpdate=true};
  scene.add(p.mesh(new T.MeshLambertMaterial({vertexColors:true})),mk.mesh(new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),false),br.mesh(city.mats.brick),st.mesh(city.mats.strip),gl.mesh(city.mats.glass));
  const gt=rectTex(256,256,(g,Q)=>{g.fillStyle='#fff';g.fillRect(0,0,Q,Q);for(let i=0;i<9000;i++){g.fillStyle=['#00000020','#ffffff40','#5a7a3030'][i%3];g.fillRect(Math.random()*Q,Math.random()*Q,2,5)}},true);scene.add(gr.mesh(new T.MeshLambertMaterial({vertexColors:true,map:gt}),false));out.lumM=new T.MeshBasicMaterial({color:'#ffd9a0',toneMapped:false});scene.add(lum.mesh(out.lumM,false));
- const pi=city.palmMesh(out.palms.length);out.palms.forEach(([x,z],i)=>pi.setMatrixAt(i,M4(x,.1,z,0,i*1.9,0)));
+ const pi=city.palmMesh(out.palms.length,(i,o)=>o.setMatrixAt(i,M4(out.palms[i][0],.1,out.palms[i][1],0,i*1.9,0)));
  out.tick=(t,n)=>{out.radar.rotation.y=t*.5;out.siren[0].visible=Math.sin(t*8)>0;out.siren[1].visible=!out.siren[0].visible;const a=out.flag.geometry.attributes.position;for(let i=0;i<a.count;i++)a.setZ(i,Math.sin(a.getX(i)*2.2-t*5)*.18*(a.getX(i)+1.8)*.4);a.needsUpdate=true;out.lumM.color.set('#ffd9a0').multiplyScalar(.55+n*1.4);signs.forEach(s=>s.emissiveIntensity=.2+n*.8)};
  return out}

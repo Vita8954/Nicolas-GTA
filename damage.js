@@ -83,7 +83,7 @@ const down=[];
 const hSlot=Array(NH).fill(null);
 function hole(x,y,z,nx,nz,b,big){let i=hSlot.indexOf(null);if(i<0){fillH(holes[0]);i=hSlot.indexOf(null)}const k=R()*3|0,s=(big?6.4:4.6)*(.92+R()*.2),q={x,y,z,nx,nz,b,k,i,bt:t,sm:26};hSlot[i]=q;holes.push(q);m0.makeRotationY(Math.atan2(nx,nz));m1.makeRotationZ((R()-.5)*.3);m0.multiply(m1);m0.scale(s0.set(s,s,s));m0.setPosition(x+nx*.05,y,z+nz*.05);hm[k].setMatrixAt(i,m0);hm[k].instanceMatrix.needsUpdate=true;rimM.setMatrixAt(i,m0);rimM.instanceMatrix.needsUpdate=true}
 function fillH(q){hSlot[q.i]=null;hm[q.k].setMatrixAt(q.i,ZERO);hm[q.k].instanceMatrix.needsUpdate=true;rimM.setMatrixAt(q.i,ZERO);rimM.instanceMatrix.needsUpdate=true;holes.splice(holes.indexOf(q),1)}
-const ray=new T.Raycaster();
+const ray=new T.Raycaster();ray.layers.enable(1);
 const bOf=new Map();for(const b of WRK.b)if(b.s)bOf.set(b.s,b);
 /* 砲彈打到東西：s 是打到的牆 */
 function hit(p,v,s,rad){const L=Math.hypot(v.x,v.z)||1,fx=v.x/L,fz=v.z/L,wall=s&&s[4]>3.4&&s[2]-s[0]>3&&s[3]-s[1]>3;

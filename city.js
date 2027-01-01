@@ -1,11 +1,29 @@
 /* 落日城：6×6 街區的海島，道路中心線每 70 公尺一條 */
+/* 一大群一樣的東西（樹、路燈…），依位置切成小塊。用起來跟一整塊一樣，但是每小塊自己決定要不要畫 */
+const LODG=[];class InstG extends THREE.Group{
+ /* 這一塊離鏡頭超過 d 公尺，就換成簡單的樣子 */
+ low(g2,d){for(const p of this.subs){const b=new THREE.BufferGeometry();for(const k in g2.attributes)b.setAttribute(k,g2.attributes[k]);b.index=g2.index;b.boundingBox=p.geometry.boundingBox;b.boundingSphere=p.geometry.boundingSphere;LODG.push({p,a:p.geometry,b,d:d+b.boundingSphere.radius*.6})}return this}
+ constructor(g,m,n,f,sh=true,ro=0,sz){super();if(!sz){const t=(g.index?g.index.count:g.attributes.position.count)/3;sz=t>=200?70:t>=60?150:300}const T=THREE,q=new T.Matrix4(),c=new T.Color(),M=new Float32Array(n*16);let col=null;const tmp={setMatrixAt:(i,a)=>a.toArray(M,i*16),setColorAt:(i,a)=>{(col||(col=new Float32Array(n*3).fill(1))).set([a.r,a.g,a.b],i*3)}};for(let i=0;i<n;i++)f(i,tmp);
+ if(!g.boundingBox)g.computeBoundingBox();const C=new Map(),bb=new T.Box3(),ab=new T.Box3();for(let i=0;i<n;i++){const k=Math.floor(M[i*16+12]/sz)+','+Math.floor(M[i*16+14]/sz);C.has(k)?C.get(k).push(i):C.set(k,[i])}this.map=Array(n);this.subs=[];
+ for(const I of C.values()){const b=new T.BufferGeometry();for(const k in g.attributes)b.setAttribute(k,g.attributes[k]);b.index=g.index;const p=new T.InstancedMesh(b,m,I.length);ab.makeEmpty();I.forEach((i,j)=>{q.fromArray(M,i*16);p.setMatrixAt(j,q);if(col)p.setColorAt(j,c.fromArray(col,i*3));this.map[i]=[p,j];ab.union(bb.copy(g.boundingBox).applyMatrix4(q))});b.boundingBox=ab.clone();b.boundingSphere=ab.getBoundingSphere(new T.Sphere());b.boundingSphere.radius+=1;p.frustumCulled=true;p.matrixAutoUpdate=false;p.matrixWorldNeedsUpdate=true;p.castShadow=sh;p.renderOrder=ro;this.add(p);this.subs.push(p)}
+ const S=this.subs,nu=a=>({set needsUpdate(v){for(const s of S)if(s[a])s[a].needsUpdate=true}});this.instanceMatrix=nu('instanceMatrix');this.instanceColor=nu('instanceColor');this.count=n}
+ setMatrixAt(i,m){const q=this.map[i];q[0].setMatrixAt(q[1],m)}getMatrixAt(i,m){const q=this.map[i];q[0].getMatrixAt(q[1],m)}setColorAt(i,c){const q=this.map[i];q[0].setColorAt(q[1],c)}getColorAt(i,c){const q=this.map[i];q[0].getColorAt(q[1],c)}}
+/* 整個城市黏成一塊的大模型：頂點不動，只把三角形依位置分成幾塊。原本那塊留著給砲彈算打到哪裡，但是不畫 */
+function splitBig(o,sz){const T=THREE,g=o.geometry,P=g.attributes.position,I=g.index,n=I?I.count:P.count,C=new Map(),at=I?i=>I.getX(i):i=>i;for(let i=0;i<n;i+=3){const a=at(i),b=at(i+1),c=at(i+2),k=Math.floor((P.getX(a)+P.getX(b)+P.getX(c))/3/sz)+','+Math.floor((P.getZ(a)+P.getZ(b)+P.getZ(c))/3/sz);let L=C.get(k);if(!L)C.set(k,L=[]);L.push(a,b,c)}if(C.size<3)return 0;const big=P.count>65535,v=new T.Vector3(),bx=new T.Box3();
+ for(const L of C.values()){const b=new T.BufferGeometry();for(const k in g.attributes)b.setAttribute(k,g.attributes[k]);b.setIndex(new T.BufferAttribute(big?new Uint32Array(L):new Uint16Array(L),1));bx.makeEmpty();for(const i of L)bx.expandByPoint(v.fromBufferAttribute(P,i));b.boundingBox=bx.clone();b.boundingSphere=bx.getBoundingSphere(new T.Sphere());b.boundingSphere.radius+=1;const m=new T.Mesh(b,o.material);m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.renderOrder=o.renderOrder;m.matrixAutoUpdate=false;m.matrixWorldNeedsUpdate=true;o.add(m)}o.layers.set(1);return C.size}
+// 不能打壞的特別建築（總統府、警察局…）也記住牆面，窗戶才能做成立體的
+const XB=[];function recWall(b,kind){const f=b.box.bind(b);b.box=(...a)=>{if(a[6]===24&&!Bld.mute)XB.push({x0:a[0],z0:a[2],x1:a[3],z1:a[5],h:a[4],y0:a[1],D:{t:3,kind,c:a[8]||[1,1,1],uo:a[10]||0,vo:a[11]||0}});return f(...a)};return b}
 const PITCH=70,N=6,HALF=210,RW=9,road=i=>i*PITCH-HALF;
 let seed=20261227;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296},pick=a=>a[rnd()*a.length|0];
 const PLAN=['MMPZMF','MTTMPM','PTLTMM','MMTTSG','MPCTDM','MMMPMM'];
 const solids=[],doors=[];
 /* 可以打壞的東西：每棟樓記住自己用到哪些頂點，樹、路燈、紅綠燈記住自己是第幾個 */
 const WRK={b:[],it:[],tk:[],red:[]};
-function wreckable(L,x0,z0,x1,z1,h,fn,st){const a=L.map(b=>b.p.length/3);fn();if(Bld.mute)return;WRK.b.push({x0,z0,x1,z1,h,st,s:solids[solids.length-1],parts:L.map((b,i)=>[b,a[i],b.p.length/3]).filter(q=>q[2]>q[1]),hit:0})}
+// 多掛幾支直立招牌，大小不一，不會跟原本的撞在一起
+function moreSigns(S,x0,z0,x1,z1,h,fs){if(Bld.mute||h<8)return;let s=(Math.imul(Math.round(x0*7),92821)^Math.imul(Math.round(z0*7),68917))>>>0;const r=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};r();r();for(const f of fs){const L=f[0]?z1-z0:x1-x0,at=BDI.sg.filter(q=>q[2]===f[0]&&q[3]===f[1]).map(q=>f[0]?q[1]-z0:q[0]-x0);for(let i=0,n=L>20?4:2;i<n;i++){if(r()<.25)continue;const a=.7+r()*(L-1.4);if(at.some(b=>Math.abs(b-a)<1.9))continue;at.push(a);const H=2.6+r()*1.9,W=H/4.4,y0=Math.min(4.7+r()*3.5,h-H-.3);if(y0<4.5)continue;const k=r()*12|0,uv=[k/12,0,(k+1)/12,1],px=f[0]?(f[0]>0?x1:x0):x0+a,pz=f[1]?(f[1]>0?z1:z0):z0+a;BDI.sg.push([px,pz,f[0],f[1],y0,H,W]);
+  if(f[0]){const p=px+f[0]*.1,q=p+f[0]*W,l=Math.min(p,q),R=Math.max(p,q);S.quad([l,y0,pz+.07],[R,y0,pz+.07],[R,y0+H,pz+.07],[l,y0+H,pz+.07],[0,0,1],uv);S.quad([R,y0,pz-.07],[l,y0,pz-.07],[l,y0+H,pz-.07],[R,y0+H,pz-.07],[0,0,-1],uv)}
+  else{const p=pz+f[1]*.1,q=p+f[1]*W,l=Math.min(p,q),R=Math.max(p,q);S.quad([px+.07,y0,R],[px+.07,y0,l],[px+.07,y0+H,l],[px+.07,y0+H,R],[1,0,0],uv);S.quad([px-.07,y0,l],[px-.07,y0,R],[px-.07,y0+H,R],[px-.07,y0+H,l],[-1,0,0],uv)}}}}
+let BDI=null;function wreckable(L,x0,z0,x1,z1,h,fn,st){const a=L.map(b=>b.p.length/3);BDI=null;fn();if(Bld.mute)return;WRK.b.push({x0,z0,x1,z1,h,st,s:solids[solids.length-1],parts:L.map((b,i)=>[b,a[i],b.p.length/3]).filter(q=>q[2]>q[1]),hit:0,D:BDI})}
 // 每一格店面 8 公尺，門固定在貼圖的同一個位置，所以從外牆就能算出每個門的真實座標
 function regDoors(x0,z0,x1,z1,so,faces){if(Bld.mute)return;for(const[nx,nz]of faces){const len=nx?z1-z0:x1-x0;for(let m=0;m<12;m++){const u=(m+.809)/8-so,d=u*64;if(d<.6||d>len-.6)continue;const k=m%8;doors.push(nz>0?{x:x0+d,z:z1+.9,nx,nz,k}:nz<0?{x:x1-d,z:z0-.9,nx,nz,k}:nx>0?{x:x1+.9,z:z1-d,nx,nz,k}:{x:x0-.9,z:z0+d,nx,nz,k})}}}
 class Bld{constructor(){this.p=[];this.n=[];this.u=[];this.c=[];this.i=[]}
@@ -53,20 +71,21 @@ function buildCity(scene){
  const tints=['#ffffff','#f3e2cf','#d9e3e4','#ecd3c4','#dfe2d2','#f4ecd8'].map(lin);
  const solid=(x0,z0,x1,z1,h=6)=>solids.push([x0,z0,x1,z1,h]);
  function roof(x0,z0,x1,z1,y){const w=x1-x0,d=z1-z0,c=lin('#6e6c70');[[x0,z0,x1,z0+.35],[x0,z1-.35,x1,z1],[x0,z0,x0+.35,z1],[x1-.35,z0,x1,z1]].forEach(r=>plain.box(r[0],y,r[1],r[2],y+.9,r[3],1,1,c,plain,0,0,c));
-  for(let i=0;i<2+rnd()*3;i++){const a=x0+1.5+rnd()*(w-5),b=z0+1.5+rnd()*(d-5),s=1+rnd()*1.6;const k=pick(['#b9bcc0','#8d9094','#c9c2b4']);plain.box(a,y,b,a+s,y+1+rnd()*1.4,b+s*.8,1,1,lin(k),plain,0,0,lin(k))}
-  if(rnd()<.6){const a=x0+w*.3+rnd()*w*.3,b=z0+d*.3+rnd()*d*.3;tanks.push([a,y+2.4,b])}}
+  for(let i=0;i<2+rnd()*3;i++){const a=x0+1.5+rnd()*(w-5),b=z0+1.5+rnd()*(d-5),s=1+rnd()*1.6;const k=pick(['#b9bcc0','#8d9094','#c9c2b4']);plain.box(a,y,b,a+s,y+1+rnd()*1.4,b+s*.8,1,1,lin(k),plain,0,0,lin(k));if(BDI)BDI.rf.push([a,b,a+s,b+s*.8])}
+  if(rnd()<.6){const a=x0+w*.3+rnd()*w*.3,b=z0+d*.3+rnd()*d*.3;tanks.push([a,y+2.4,b]);if(BDI)BDI.rf.push([a-1.2,b-1.2,a+1.2,b+1.2])}}
  const tanks=[];
  function building(...a){const[x0,z0,x1,z1,h,kind]=a;wreckable([B[kind],shops,plain,signs],x0,z0,x1,z1,h,()=>building_(...a))}
  function building_(x0,z0,x1,z1,h,kind,faces){const c=pick(tints),b=B[kind],base=4.4,uo=(rnd()*8|0)/8,vo=(rnd()*8|0)/8;
-  const so=(rnd()*8|0)/8;shops.box(x0-.12,.15,z0-.12,x1+.12,base,z1+.12,64,base-.15,undefined,plain,so,0,lin('#d8cdbc'));regDoors(x0-.12,z0-.12,x1+.12,z1+.12,so,faces);
+  const so=(rnd()*8|0)/8;BDI={t:0,kind,c,so,f:faces,sg:[],rf:[]};shops.box(x0-.12,.15,z0-.12,x1+.12,base,z1+.12,64,base-.15,undefined,plain,so,0,lin('#d8cdbc'));regDoors(x0-.12,z0-.12,x1+.12,z1+.12,so,faces);
   b.box(x0,base,z0,x1,h,z1,24,28,c,plain,uo,vo);roof(x0,z0,x1,z1,h);solid(x0,z0,x1,z1,h);
   // 直式招牌
-  if(h>12)for(const f of faces)if(rnd()<.8){const k=rnd()*12|0,y0=5.2+rnd()*2,H=4.6,u=k/12,uv=[u,0,u+1/12,1],o=1.15,W=1.15;const px=f[0]?(f[0]>0?x1:x0):x0+1+rnd()*(x1-x0-2),pz=f[1]?(f[1]>0?z1:z0):z0+1+rnd()*(z1-z0-2);
+  if(h>12)for(const f of faces)if(rnd()<.8){const k=rnd()*12|0,y0=5.2+rnd()*2,H=4.6,u=k/12,uv=[u,0,u+1/12,1],o=1.15,W=1.15;const px=f[0]?(f[0]>0?x1:x0):x0+1+rnd()*(x1-x0-2),pz=f[1]?(f[1]>0?z1:z0):z0+1+rnd()*(z1-z0-2);BDI.sg.push([px,pz,f[0],f[1],y0,4.6,1.15]);
    if(f[0]){const a=px+f[0]*.1,b2=a+f[0]*W,l=Math.min(a,b2),r=Math.max(a,b2);signs.quad([l,y0,pz+.08],[r,y0,pz+.08],[r,y0+H,pz+.08],[l,y0+H,pz+.08],[0,0,1],uv);signs.quad([r,y0,pz-.08],[l,y0,pz-.08],[l,y0+H,pz-.08],[r,y0+H,pz-.08],[0,0,-1],uv)}
-   else{const a=pz+f[1]*.1,b2=a+f[1]*W,l=Math.min(a,b2),r=Math.max(a,b2);signs.quad([px+.08,y0,r],[px+.08,y0,l],[px+.08,y0+H,l],[px+.08,y0+H,r],[1,0,0],uv);signs.quad([px-.08,y0,l],[px-.08,y0,r],[px-.08,y0+H,r],[px-.08,y0+H,l],[-1,0,0],uv)}}}
+   else{const a=pz+f[1]*.1,b2=a+f[1]*W,l=Math.min(a,b2),r=Math.max(a,b2);signs.quad([px+.08,y0,r],[px+.08,y0,l],[px+.08,y0+H,l],[px+.08,y0+H,r],[1,0,0],uv);signs.quad([px-.08,y0,l],[px-.08,y0,r],[px-.08,y0+H,r],[px-.08,y0+H,l],[-1,0,0],uv)}}
+  moreSigns(signs,x0,z0,x1,z1,h,faces)}
  function tower(cx,cz,s,h,out=[]){const st=[];wreckable([B.glass,B.strip,shops,plain],cx-s/2,cz-s/2,cx+s/2,cz+s/2,h,()=>tower_(cx,cz,s,h,out,st),st)}
  function tower_(cx,cz,s,h,out,TS){const k=rnd()<.7?'glass':'strip',c=pick(tints),b=B[k],u=(rnd()*8|0)/8;let y=4.8,q=s/2;
-  const so=(rnd()*8|0)/8;shops.box(cx-q-.1,.15,cz-q-.1,cx+q+.1,4.8,cz+q+.1,64,4.65,undefined,plain,so,0,lin('#cfd2d4'));regDoors(cx-q-.1,cz-q-.1,cx+q+.1,cz+q+.1,so,out);solid(cx-q,cz-q,cx+q,cz+q,h);
+  const so=(rnd()*8|0)/8;BDI={t:1,kind:k,c,so,f:out,TS,rf:[]};shops.box(cx-q-.1,.15,cz-q-.1,cx+q+.1,4.8,cz+q+.1,64,4.65,undefined,plain,so,0,lin('#cfd2d4'));regDoors(cx-q-.1,cz-q-.1,cx+q+.1,cz+q+.1,so,out);solid(cx-q,cz-q,cx+q,cz+q,h);
   const st=rnd()<.6?[.62,.85,1]:[1];st.forEach((f,i)=>{const y1=h*f;TS.push([y1,i*1.7]);b.box(cx-q,y,cz-q,cx+q,y1,cz+q,24,28,c,plain,u,0);if(i===st.length-1)roof(cx-q,cz-q,cx+q,cz+q,y1);y=y1;q-=1.7});
   plain.box(cx-.15,h,cz-.15,cx+.15,h+9,cz+.15,1,1,lin('#c04a3a'));red.push([cx,h+9.2,cz])}
  const red=[],ponds=[];let wheelAt,garage;
@@ -106,15 +125,13 @@ function buildCity(scene){
  const grT=rectTex(256,256,(g,W)=>{g.fillStyle='#fff';g.fillRect(0,0,W,W);for(let i=0;i<9000;i++){g.fillStyle=pick(['#00000020','#ffffff40','#5a7a3030']);g.fillRect(Math.random()*W,Math.random()*W,2,5)}},true);
  const paveM=new T.MeshLambertMaterial({vertexColors:true,map:paveT}),grM=new T.MeshLambertMaterial({vertexColors:true,map:grT});kinds.forEach(k=>scene.add(B[k].mesh(mats[k])));scene.add(shops.mesh(shopM),signs.mesh(signM),plain.mesh(new T.MeshLambertMaterial({vertexColors:true})),grass.mesh(grM,false),pave.mesh(paveM,false),marks.mesh(new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),false));
  const glowM=new T.MeshBasicMaterial({color:'#ffce85',toneMapped:false});scene.add(glow.mesh(glowM,false));
- const inst=(g,m,n,f,sh=true,keep=false,ro=0,ref)=>{const o=new T.InstancedMesh(g,m,n);for(let i=0;i<n;i++)f(i,o);o.frustumCulled=false;o.castShadow=sh;if(keep){NI.add(o);return o}
-  // 依位置切成小塊，鏡頭看不到的那幾塊就不畫
-  const C=new Map(),e=o.instanceMatrix.array;for(let i=0;i<n;i++){const k=Math.floor((e[i*16+12]+230)/153.4)*9+Math.floor((e[i*16+14]+230)/153.4);C.has(k)?C.get(k).push(i):C.set(k,[i])}
-  const q=new T.Matrix4(),c=new T.Color();for(const I of C.values()){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,y1=0;for(const i of I){x0=Math.min(x0,e[i*16+12]);x1=Math.max(x1,e[i*16+12]);z0=Math.min(z0,e[i*16+14]);z1=Math.max(z1,e[i*16+14]);y1=Math.max(y1,e[i*16+13])}const b=new T.BufferGeometry();for(const k in g.attributes)b.setAttribute(k,g.attributes[k]);b.index=g.index;b.boundingSphere=new T.Sphere(new T.Vector3((x0+x1)/2,y1/2+4,(z0+z1)/2),Math.hypot(x1-x0,z1-z0,y1)/2+13);const p=new T.InstancedMesh(b,m,I.length);I.forEach((i,j)=>{o.getMatrixAt(i,q);p.setMatrixAt(j,q);if(ref)ref[i]=[p,j];if(o.instanceColor){o.getColorAt(i,c);p.setColorAt(j,c)}});p.castShadow=sh;p.renderOrder=ro;NI.add(p)}o.dispose();return o};
+ const inst=(g,m,n,f,sh=true,keep=false,ro=0,ref)=>{const o=new InstG(g,m,n,f,sh,ro);if(ref)for(let i=0;i<n;i++)ref[i]=o.map[i];NI.add(o);return o};
  const vc=o=>new T.MeshLambertMaterial({vertexColors:true,...o});
  // 樹
  const ico=(r,d)=>{const g=new T.IcosahedronGeometry(r,d),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.13*Math.sin(x*6+y*5)*Math.cos(z*6)+.05*Math.sin(y*15+x*11);p.setXYZ(i,x*k,y*k,z*k)}g.computeVertexNormals();const nn=g.attributes.normal;for(let i=0;i<p.count;i++){const x=nn.getX(i)*.35+p.getX(i)/r,y=nn.getY(i)*.35+p.getY(i)/r,z=nn.getZ(i)*.35+p.getZ(i)/r,l=Math.hypot(x,y,z);nn.setXYZ(i,x/l,y/l,z/l)}return g};
  const treeG=merge([[new T.CylinderGeometry(.11,.17,2.6,7),'#6a4a36',M4(0,1.3,0)],[ico(1.35,2),'#4f7f3c',M4(0,3.5,0)],[ico(.95,1),'#5f9247',M4(.8,3.0,.3)],[ico(.9,1),'#457236',M4(-.75,2.95,-.35)],[ico(.8,1),'#6fa152',M4(.1,4.35,-.1)]]);
- const TR=[],LR=[],PR_=[],KR=[],KR2=[],QR=[];for(let i=trees.length-1;i>=0;i--)if(onKiosk(trees[i][0],trees[i][1])||trees[i][0]>150&&trees[i][0]<151&&trees[i][1]>16&&trees[i][1]<30)trees.splice(i,1);inst(treeG,vc(),trees.length,(i,o)=>{const[x,z,s]=trees[i];o.setMatrixAt(i,M4(x,.1,z,0,i*2.4,0,s,s,s));o.setColorAt(i,new T.Color().setHSL(.0+.02*(i%5),.15,.86+.06*(i%3)))},true,false,0,TR);trees.forEach((q,i)=>WRK.it.push({k:'tree',x:q[0],z:q[1],y:.1,s:q[2],a:i*2.4,r:[TR[i]],q}));
+ const treeL=merge([[new T.CylinderGeometry(.11,.17,2.6,5),'#6a4a36',M4(0,1.3,0)],[ico(1.35,1),'#4f7f3c',M4(0,3.5,0)],[ico(.95,0),'#5f9247',M4(.8,3.0,.3,0,0,0,1.08,1.08,1.08)],[ico(.9,0),'#457236',M4(-.75,2.95,-.35,0,0,0,1.08,1.08,1.08)],[ico(.8,0),'#6fa152',M4(.1,4.35,-.1,0,0,0,1.08,1.08,1.08)]]);
+ const TR=[],LR=[],PR_=[],KR=[],KR2=[],QR=[];for(let i=trees.length-1;i>=0;i--)if(onKiosk(trees[i][0],trees[i][1])||trees[i][0]>150&&trees[i][0]<151&&trees[i][1]>16&&trees[i][1]<30)trees.splice(i,1);inst(treeG,vc(),trees.length,(i,o)=>{const[x,z,s]=trees[i];o.setMatrixAt(i,M4(x,.1,z,0,i*2.4,0,s,s,s));o.setColorAt(i,new T.Color().setHSL(.0+.02*(i%5),.15,.86+.06*(i%3)))},true,false,0,TR).low(treeL,110);trees.forEach((q,i)=>WRK.it.push({k:'tree',x:q[0],z:q[1],y:.1,s:q[2],a:i*2.4,r:[TR[i]],q}));
  const leaf=()=>{const g=new T.PlaneGeometry(.62,2.9,2,7),p=g.attributes.position;for(let i=0;i<p.count;i++){const f=(p.getY(i)+1.45)/2.9,x=p.getX(i)*Math.sin(Math.PI*Math.min(.97,f*.85+.12));p.setXYZ(i,x,.75*Math.sin(f*2.3)-f*f*1.1-Math.abs(x)*.5,f*2.7)}g.computeVertexNormals();return g};
  const pp=[];for(let i=0;i<6;i++)pp.push([new T.CylinderGeometry(.15-.008*i,.17-.008*i,1.25,8),i%2?'#9b7a5c':'#8a6b50',M4(.03*i*i*.5,.6+i*1.2,0,0,0,-.03*i)]);for(let i=0;i<10;i++)pp.push([leaf(),i%2?'#5d8f45':'#4b7d3c',M4(.45,7.1,0,0,i*.628+.1*(i%3))]);
  const palmG=merge(pp),palmM=vc({side:T.DoubleSide});inst(palmG,palmM,palms.length,(i,o)=>{const s=.9+.25*Math.sin(i*5);o.setMatrixAt(i,M4(palms[i][0],.1,palms[i][1],0,i*1.9,0,s,s,s))});
@@ -153,7 +170,7 @@ function buildCity(scene){
  tl.forEach((q,i)=>{const e=tm[i].elements;WRK.it.push({k:'pole',x:e[12],z:e[14],y:.1,s:1,a:Math.atan2(e[8],e[0]),r:[QR[i],[bulbs,i*3],[bulbs,i*3+1],[bulbs,i*3+2]]})});
  const LC=[['r','#ff2a1c','#2c0806'],['y','#ffb31a','#2b2006'],['g','#2cf08c','#06281a']].map(([k,a,b])=>[k,new T.Color(a),new T.Color(b)]);let lastSig='';
  const signal=(i,j,axis,t)=>{if(j===7)return'g';const c=(t+((i+j)%2)*9)%18,a=axis?(c+9)%18:c;return a<7?'g':a<8.4?'y':'r'};
- return{treeG,asphM,paveM,grM,tankG,tankM,lampG,poolG:pl,poolS,poleG:pg2,LC,nightK:0,NI,doors,trees,sea,palmMesh:n=>{const o=new T.InstancedMesh(palmG,palmM,n);o.frustumCulled=false;o.castShadow=true;scene.add(o);return o},mats,shopM,signM,poolM,lampGlow,redM,seaM,nrm,hillM,glowM,rimM,cab,garage,dotT,signal,DIR,
+ return{treeG,asphM,paveM,grM,tankG,tankM,lampG,poolG:pl,poolS,poleG:pg2,LC,nightK:0,NI,doors,trees,sea,palmMesh:(n,f)=>{const o=new InstG(palmG,palmM,n,f);scene.add(o);return o},mats,shopM,signM,poolM,lampGlow,redM,seaM,nrm,hillM,glowM,rimM,cab,garage,dotT,signal,DIR,
   tick(dt,t){wheelR.rotation.z=t*.06;cab.forEach((c,i)=>{const a=t*.06+i*Math.PI/8;c.position.set(Math.cos(a)*20,Math.sin(a)*20-1.3,0)});nrm.offset.set(t*.004,t*.0026);
    const key=signal(0,0,0,t)+signal(0,0,1,t)+signal(0,1,0,t)+signal(0,1,1,t);if(key!==lastSig){lastSig=key;tl.forEach(([i,j,k],n)=>{const s=signal(i,j,k%2,t);LC.forEach(([q,a,b],m)=>bulbs.setColorAt(n*3+m,q===s?a:b))});bulbs.instanceColor.needsUpdate=true}}}
 }

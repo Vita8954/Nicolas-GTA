@@ -113,6 +113,7 @@ h1{font-size:38px;line-height:1.05;font-weight:900;margin:0 0 6px}#panel p{margi
 #cols{display:flex;gap:8px;margin:0 0 16px}#cols button{flex:1;padding:0;min-height:44px;border-radius:10px}#cols button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--cream)}
 #diff{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 0 6px}#diff button{background:#4a2c38;min-height:44px}#diff button[aria-pressed=true]{background:var(--cream);color:var(--ink)}#panel #dfd{font-size:14px;line-height:1.45;margin:0 0 12px;min-height:2.9em}
 #go{width:100%;background:var(--hot);color:var(--ink);font-size:19px;min-height:54px}
+#gq{display:grid;grid-template-columns:auto repeat(3,1fr);gap:8px;align-items:center;margin:12px 0 4px;font-size:15px}#gq button{background:#4a2c38;min-height:42px;padding:0 4px;font-size:15px}#gq button[aria-pressed=true]{background:var(--cream);color:var(--ink)}#panel #gqd{font-size:13px;line-height:1.4;margin:0 0 4px}
 #keys{font-size:14px;margin:12px 0 0!important}@media(pointer:coarse){#keys{display:none}}
 #sv{margin:12px 0 0}#panel #svs{font-size:13px;line-height:1.4;margin:0 0 8px}#sv.warn #svs{color:#ffb35c}#sv>div{display:flex;gap:8px}#sv>div[hidden]{display:none}#sv button{flex:1;min-height:42px;font-size:15px;background:#4a2c38}#svb{margin-top:8px}#svt{flex:2;min-width:0;border:0;border-radius:10px;padding:8px 10px;font:16px/1.3 ui-monospace,monospace;background:var(--cream);color:var(--ink);resize:none;-webkit-user-select:text;user-select:text}
 .by{font-size:12px;opacity:.55;text-align:right;margin:10px 0 0!important;line-height:1.2}
@@ -160,43 +161,45 @@ h1{font-size:38px;line-height:1.05;font-weight:900;margin:0 0 6px}#panel p{margi
  <p id="dfd"></p>
  <div id="cols" role="group" aria-label="車色"></div>
  <button id="go" disabled>正在蓋城市…</button>
+ <div id="gq" role="group" aria-label="畫質"></div><p id="gqd"></p>
  <div id="sv"><p id="svs"></p><div><button id="svc">複製存檔代碼</button><button id="svi">貼上代碼</button></div><div id="svb" hidden><textarea id="svt" rows="2" aria-label="存檔代碼" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><button id="svg">讀取這份存檔</button></div></div>
  <p id="keys">鍵盤：方向鍵或 WASD 開車，空白鍵甩尾，Shift 氮氣或快跑，E 上下車，F 或滑鼠左鍵攻擊，Q 換武器，V 防彈衣，G 換載具，B 手機，M 地圖，C 換視角，R 回到路上或換彈，L 市區速度</p>
  <p class="by">made by Nicolas</p>
 </div></section>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="zoom.js?v=1798809637"></script>
-<script src="car.js?v=1798809637"></script>
-<script src="models.js?v=1798809637"></script>
-<script src="roadcars.js?v=1798809637"></script>
-<script src="people_data.js?v=1798809637"></script>
-<script src="car_data.js?v=1798809637"></script>
-<script src="human.js?v=1798809637"></script>
-<script src="carhd.js?v=1798809637"></script>
-<script src="roadhd.js?v=1798809637"></script>
-<script src="fleet.js?v=1798809637"></script><script src="veh.js?v=1798809637"></script>
-<script src="crowd.js?v=1798809637"></script>
-<script src="doors.js?v=1798809637"></script>
-<script src="city.js?v=1798809637"></script>
-<script src="places.js?v=1798809637"></script>
-<script src="town.js?v=1798809637"></script>
-<script src="rooms.js?v=1798809637"></script>
-<script src="hunt.js?v=1798809637"></script>
-<script src="story.js?v=1798809637"></script>
-<script src="race.js?v=1798809637"></script>
-<script src="wreck.js?v=1798809637"></script><script src="bike.js?v=1798809637"></script><script src="mod.js?v=1798809637"></script>
-<script src="damage.js?v=1798809637"></script>
-<script src="mall.js?v=1798809637"></script>
-<script src="under.js?v=1798809637"></script>
-<script src="want.js?v=1798809637"></script>
-<script src="bank.js?v=1798809637"></script>
-<script src="deep.js?v=1798809637"></script><script src="lab.js?v=1798809637"></script>
-<script src="marshal.js?v=1798809637"></script><script src="siege.js?v=1798809637"></script><script src="bag.js?v=1798809637"></script><script src="pres.js?v=1798809637"></script>
-<script src="life.js?v=1798809637"></script>
-<script src="fpv.js?v=1798809637"></script><script src="action.js?v=1798809637"></script>
-<script src="save.js?v=1798809637"></script>
-<script src="peerjs.min.js?v=1798809637"></script>
-<script src="net.js?v=1798809637"></script>
-<script src="multi.js?v=1798809637"></script>
-<script src="game.js?v=1798809637"></script>
+<script src="zoom.js?v=1798816286"></script>
+<script src="car.js?v=1798816286"></script>
+<script src="models.js?v=1798816286"></script>
+<script src="roadcars.js?v=1798816286"></script>
+<script src="people_data.js?v=1798816286"></script>
+<script src="car_data.js?v=1798816286"></script>
+<script src="human.js?v=1798816286"></script>
+<script src="carhd.js?v=1798816286"></script>
+<script src="roadhd.js?v=1798816286"></script>
+<script src="fleet.js?v=1798816286"></script><script src="veh.js?v=1798816286"></script>
+<script src="crowd.js?v=1798816286"></script>
+<script src="doors.js?v=1798816286"></script>
+<script src="city.js?v=1798816286"></script>
+<script src="places.js?v=1798816286"></script>
+<script src="town.js?v=1798816286"></script>
+<script src="facade.js?v=1798816286"></script>
+<script src="rooms.js?v=1798816286"></script>
+<script src="hunt.js?v=1798816286"></script>
+<script src="story.js?v=1798816286"></script>
+<script src="race.js?v=1798816286"></script>
+<script src="wreck.js?v=1798816286"></script><script src="bike.js?v=1798816286"></script><script src="mod.js?v=1798816286"></script>
+<script src="damage.js?v=1798816286"></script>
+<script src="mall.js?v=1798816286"></script>
+<script src="under.js?v=1798816286"></script>
+<script src="want.js?v=1798816286"></script>
+<script src="bank.js?v=1798816286"></script>
+<script src="deep.js?v=1798816286"></script><script src="lab.js?v=1798816286"></script>
+<script src="marshal.js?v=1798816286"></script><script src="siege.js?v=1798816286"></script><script src="bag.js?v=1798816286"></script><script src="pres.js?v=1798816286"></script>
+<script src="life.js?v=1798816286"></script>
+<script src="fpv.js?v=1798816286"></script><script src="action.js?v=1798816286"></script>
+<script src="save.js?v=1798816286"></script>
+<script src="peerjs.min.js?v=1798816286"></script>
+<script src="net.js?v=1798816286"></script>
+<script src="multi.js?v=1798816286"></script>
+<script src="game.js?v=1798816286"></script>
 </body></html>
