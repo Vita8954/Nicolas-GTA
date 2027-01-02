@@ -17,21 +17,22 @@ function skeleton(){const J={},j=(n,p,x,y,z)=>{const o=new T.Object3D();o.positi
  腳踩住的時候，往後移的速度剛好等於身體前進的速度，所以不會滑。腳跟先著地、整隻腳踩平、腳跟抬起、腳尖推離。 */
 const STEPL=sp=>.40+.64*sp-.020*sp*sp,STEPW=sp=>sp<.06?1.1:Math.min(12.6,6.28318*sp/STEPL(sp)),CL1=v=>Math.max(-1,Math.min(1,v)),SM=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 // 腳踝要到的地方 → 大腿和膝蓋的角度
-function legTo(J,k,z,y,pit,x,out,toe){const dy=y-(J.hips.position.y-.03),D=Math.max(.36,Math.min(.8790,Math.hypot(z,dy,x))),roll=Math.asin(CL1(x/D)),g=Math.atan2(z,-dy)+Math.acos(CL1((.2025+D*D-.1849)/(.9*D))),kn=Math.PI-Math.acos(CL1((.3874-D*D)/.387));J['leg'+k].rotation.set(-g,out,roll);J['shin'+k].rotation.x=kn;J['foot'+k].rotation.set(-pit+g-kn,toe,-roll)}
+function legTo(J,k,z,y,pit,x,out,toe){const dy=y-(J.hips.position.y-.03),D_=Math.hypot(z,dy,x),D=D_>.866?.866+.012*(1-Math.exp(-(D_-.866)/.012)):Math.max(.36,D_),roll=Math.asin(CL1(x/D)),g=Math.atan2(z,-dy)+Math.acos(CL1((.2025+D*D-.1849)/(.9*D))),kn=Math.PI-Math.acos(CL1((.3874-D*D)/.387));J['leg'+k].rotation.set(-g,out,roll);J['shin'+k].rotation.x=kn;J['foot'+k].rotation.set(-pit+g-kn,toe,-roll)}
+// 一步的樣子：步長、踩地多久。腰的高度先算成一條平滑的曲線，不會突然沉下去又彈起來
+const GP_={},gaitP=sp=>{const k=Math.round(Math.max(.5,Math.min(9,sp))*20);let g=GP_[k];if(g)return g;const v=k/20,L=STEPL(v),run=SM(1.7,4,v),a=.6*L,c=.84-.06*run,tr=Math.pow(Math.pow(a,-4)+Math.pow(c,-4),-.25);g=GP_[k]={L,run,tr,st:tr/L,b:.014-.036*SM(1.5,4,v),A:.935};const o=[0,0,0];for(let i=0;i<120;i++){const u=i/120;if(u<g.st){footAt(u,g,o);g.A=Math.min(g.A,.03+o[1]+Math.sqrt(Math.max(.01,.7613-o[0]*o[0]))-g.b*Math.cos(12.56637*(u-g.st*.5)))}}return g};
 // u 一個循環裡的位置 0～1，回傳 [前後, 高度, 腳尖上揚]
-function footAt(u,L,st,run,o){const p0=.34-run*.26,q1=.74+run*.22,tr=L*st,R0=tr*(.47-run*.10),a=.055,b=.125,h=.102,ba=q=>[-b*Math.cos(q)+h*Math.sin(q),b*Math.sin(q)+h*Math.cos(q)-.062],he=q=>[a*Math.cos(q)-h*Math.sin(q),a*Math.sin(q)+h*Math.cos(q)-.062];
- if(u<st){const v=u/st,z=R0-L*u,pu=p0*(1-SM(0,.20,v)),q=q1*Math.pow(Math.max(0,(v-.50)/.50),1.7);if(pu>.001){const e=he(pu);o[0]=z-a+e[0];o[1]=e[1];o[2]=pu}else{const e=ba(q);o[0]=z+b+e[0];o[1]=e[1];o[2]=-q}return o}
- const v=(u-st)/(1-st),e=ba(q1),z0=R0-tr+b+e[0],y0=e[1],f=he(p0),z1=R0-a+f[0],y1=f[1],s=.35*v+.65*v*v*(3-2*v);o[0]=z0+(z1-z0)*s;o[1]=y0+(y1-y0)*v+(.045+run*.27)*Math.pow(Math.sin(Math.PI*Math.pow(v,.80)),1.25);o[2]=-q1*(1+run*.45*Math.sin(Math.PI*Math.min(1,v*1.6)))*(1-SM(.18,.72,v))+p0*SM(.45,.95,v);return o}
+function footAt(u,g,o){const{L,run,tr,st}=g,p0=.32-run*.22,q1=.70+run*.16,R0=tr*(.47-run*.13),a=.055,b=.125,h=.102,bz=q=>-b*Math.cos(q)+h*Math.sin(q),by=q=>b*Math.sin(q)+h*Math.cos(q)-.062,hz=q=>a*Math.cos(q)-h*Math.sin(q),hy=q=>a*Math.sin(q)+h*Math.cos(q)-.062;
+ if(u<st){const v=u/st,z=R0-L*u,pu=p0*(1-SM(0,.22,v)),q=q1*Math.pow(Math.max(0,(v-.48)/.52),1.8);if(pu>.001){o[0]=z-a+hz(pu);o[1]=hy(pu);o[2]=pu}else{o[0]=z+b+bz(q);o[1]=by(q);o[2]=-q}return o}
+ const v=(u-st)/(1-st),v2=v*v,v3=v2*v,z0=R0-tr+b+bz(q1),y0=by(q1),z1=R0-a+hz(p0),y1=hy(p0),m0=-L*(1-st)*(.30-.12*run),m1=-L*(1-st)*.28;
+ o[0]=(2*v3-3*v2+1)*z0+(v3-2*v2+v)*m0+(3*v2-2*v3)*z1+(v3-v2)*m1;o[1]=y0+(y1-y0)*SM(0,1,v)+(.035+run*.24)*Math.pow(Math.sin(Math.PI*Math.pow(v,.85)),1.3);o[2]=-q1*(1+run*.55*Math.sin(Math.PI*Math.min(1,v*1.5)))*(1-SM(.15,.72,v))+p0*SM(.42,.96,v);return o}
 const fL_=[0,0,0],fR_=[0,0,0];
 // p: anim, ph(步伐相位), sp(速度), aim, act(揮砍 1→0), fall(倒下 0→1), air；mv 移動方向和面向差多少、lean 轉彎側傾、acc 加速前傾、gl gr 左右腳下的地高
-function posePerson(J,p,t){if(p.ride){ridePose(J,p.ride,{st:p.rs||0,wh:Math.max(0,p.pw||0),ln:p.pl||0});return}for(const k in J)J[k].rotation.set(0,0,0);const sp=p.sp||0,run=SM(2.0,5.2,sp),w=SM(0,.9,sp),ph=p.ph||0,s=Math.sin(ph),c=Math.cos(ph),L=STEPL(Math.max(.5,sp)),st=.62-.25*run,u=((ph/6.28318)%1+1)%1,bk=p.hMv!==undefined&&Math.abs(p.hMv)>1.9,uL=bk?1-u:u,uR=(uL+.5)%1,cu=Math.cos(6.28318*uL),m=p.hMv!==undefined&&w>.1?(bk?p.hMv-Math.sign(p.hMv)*Math.PI:p.hMv)*w:0,yw=Math.max(-.72,Math.min(.72,m)),sd=Math.sin(m-yw),cd=Math.cos(m-yw);
- footAt(uL,L,st,run,fL_);footAt(uR,L,st,run,fR_);
+function posePerson(J,p,t){if(p.ride){ridePose(J,p.ride,{st:p.rs||0,wh:Math.max(0,p.pw||0),ln:p.pl||0});return}for(const k in J)J[k].rotation.set(0,0,0);const sp=p.sp||0,gp=gaitP(sp),run=gp.run,w=SM(0,.9,sp),ph=p.ph||0,s=Math.sin(ph),c=Math.cos(ph),st=gp.st,u=((ph/6.28318)%1+1)%1,bk=p.hMv!==undefined&&Math.abs(p.hMv)>1.9,uL=bk?1-u:u,uR=(uL+.5)%1,cu=Math.cos(6.28318*uL),m=p.hMv!==undefined&&w>.1?(bk?p.hMv-Math.sign(p.hMv)*Math.PI:p.hMv)*w:0,yw=Math.max(-.72,Math.min(.72,m)),sd=Math.sin(m-yw),cd=Math.cos(m-yw);
+ footAt(uL,gp,fL_);footAt(uR,gp,fR_);
  // 站著：重心慢慢換邊，會呼吸
- const br=Math.sin(ph*1.25),sw=CL1(Math.sin(ph*.17+.9)*2.6),i_=1-w,hx=w*(.022-.010*run)*Math.cos(6.28318*(uL-.31))+i_*.026*sw;
+ const br=Math.sin(ph*1.25),sw=CL1(Math.sin(ph*.17+.9)*2.6),i_=1-w,hx=w*(.022-.010*run)*Math.cos(6.28318*(uL-st*.5))+i_*.026*sw;
  fL_[0]=fL_[0]*w+i_*.055;fL_[1]=fL_[1]*w+i_*.040;fL_[2]*=w;fR_[0]=fR_[0]*w-i_*.045;fR_[1]=fR_[1]*w+i_*.040;fR_[2]*=w;
- let hy=.950-i_*.008-w*((1-run)*(.012+.018*(1+Math.cos(12.56637*uL)))+run*(.046+.034*Math.cos(12.56637*(uL-.18))));const gl=p.hgL||0,gr=p.hgR||0;fL_[1]+=gl;fR_[1]+=gr;
- // 身體不能比腿長還高，踩著的腳才不會離地
- if(uL<st||w<.5)hy=Math.min(hy,fL_[1]+.03+Math.sqrt(Math.max(.1,.7722-fL_[0]*fL_[0])));if(uR<st||w<.5)hy=Math.min(hy,fR_[1]+.03+Math.sqrt(Math.max(.1,.7722-fR_[0]*fR_[0])));
+ const gl=(p.hgL||0)*i_,gr=(p.hgR||0)*i_,hy=i_*(.934+Math.min(0,gl,gr)*.9)+w*(gp.A+gp.b*Math.cos(12.56637*(uL-st*.5)));fL_[1]+=gl;fR_[1]+=gr;
  J.hips.position.set(hx,hy,0);legTo(J,'L',fL_[0]*cd,fL_[1],fL_[2],fL_[0]*sd-hx-w*.023+i_*.037,i_*.16,.04+w*.06);legTo(J,'R',fR_[0]*cd,fR_[1],fR_[2],fR_[0]*sd-hx+w*.023-i_*.032,-i_*.11,-.04-w*.06);
  // 手和腳相反，往前擺的時候手肘會彎
  const A=w*(.36+.44*run),e0=.20*i_+w*(.24+run*1.05);J.armL.rotation.set(A*cu-run*.12*w+i_*(.06+br*.010),0,.10+i_*.045+run*.06);J.armR.rotation.set(-A*cu-run*.12*w+i_*(-.02+br*.010),0,-.10-i_*.03-run*.06);J.foreL.rotation.x=-e0-w*.16*(1-cu);J.foreR.rotation.x=-e0-w*.16*(1+cu);J.handL.rotation.x=J.handR.rotation.x=-.06;
