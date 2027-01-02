@@ -66,9 +66,9 @@ function roomArt(){return tex(1024,512,(g,W,H)=>{const S=256;for(let k=0;k<8;k++
 /* 牆面著色器：窗戶往裡面凹，後面是假的立體房間（不用多畫三角形），近看牆上有磚縫和瓷磚縫 */
 const FACU={uRm:{value:null},uQ:{value:1},uSkH:{value:new THREE.Color('#9fc4dc')},uSkZ:{value:new THREE.Color('#4a86c0')}};
 const FWIN={brick:[.52,2.48,.66,2.73],tile:[.52,2.48,.66,2.73],balcony:[.33,2.67,.66,2.95],strip:[0,3,.77,2.63],glass:[.1,2.9,.55,3.33]},FBASE={glass:'#7f97a3',balcony:'#d9cdbd',brick:'#a8614a',strip:'#e6e4de',tile:'#c3a98c'};
-function facMat(kind,o){const w=FWIN[kind],ty={brick:0,tile:1,balcony:2,strip:3,glass:4}[kind],m=new THREE.MeshLambertMaterial(o);m.customProgramCacheKey=()=>'fac'+kind;m.onBeforeCompile=s=>{Object.assign(s.uniforms,FACU,{uB:{value:new THREE.Color(FBASE[kind])}});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vRD,vWN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRD=(modelMatrix*vec4(position,1.)).xyz+transpose(mat3(viewMatrix))*viewMatrix[3].xyz;vWN=normal;');
+function facMat(kind,o){const w=FWIN[kind],ty={brick:0,tile:1,balcony:2,strip:3,glass:4}[kind],m=new THREE.MeshLambertMaterial(o);m.customProgramCacheKey=()=>'fac'+kind;m.onBeforeCompile=s=>{Object.assign(s.uniforms,FACU,{uGr:{value:LKA.grime},uB:{value:new THREE.Color(FBASE[kind])}});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vRD,vWN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRD=(modelMatrix*vec4(position,1.)).xyz+transpose(mat3(viewMatrix))*viewMatrix[3].xyz;vWN=normal;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vRD,vWN;uniform sampler2D uRm;uniform float uQ;uniform vec3 uB,uSkH,uSkZ;vec3 gEm=vec3(0.);float gW=0.;
+varying vec3 vRD,vWN;uniform sampler2D uRm,uGr;uniform float uQ;uniform vec3 uB,uSkH,uSkZ;vec3 gEm=vec3(0.);float gW=0.;
 float hq(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}`).replace('#include <map_fragment>',`
 {vec2 g=vUv*8.,fw=fwidth(g);float px=max(fw.x,fw.y);bool nw=vUv.y<-5.;vec3 wall=texture2D(map,vUv).rgb;
 if(uQ<.5||abs(vWN.y)>.5){if(nw)wall=uB;diffuseColor.rgb*=wall;}
@@ -77,8 +77,8 @@ else{vec2 id=floor(g),f=fract(g);vec2 P=vec2(f.x*3.,f.y*3.5),M=vec2(g.x*3.,g.y*3
  wall=uB;vec2 mf=fw*vec2(3.,3.5);float n0=hq(floor(M*2.3)),pat=1.;
  ${ty===0?`{vec2 b=M/vec2(.24,.075);b.x+=.5*mod(floor(b.y),2.);vec2 e=fract(b);float k=1.-smoothstep(.25,.9,mf.y/.075);float ln=max(step(.93,e.x),step(.82,e.y));pat=mix(1.,mix(.86+.28*hq(floor(b)),1.32,ln),k);}`:ty===1?`{vec2 b=M/vec2(.23,.065);vec2 e=fract(b);float k=1.-smoothstep(.25,.9,mf.y/.065);float ln=max(step(.95,e.x),step(.86,e.y));pat=mix(1.,mix(.92+.16*hq(floor(b)),.74,ln),k);}`:ty===2?`{vec2 b=M/vec2(.1,.1);vec2 e=fract(b);float k=1.-smoothstep(.25,.9,mf.y/.1);pat=mix(1.,mix(.95+.1*hq(floor(b)),.84,max(step(.92,e.x),step(.92,e.y))),k);}`:ty===3?`{vec2 b=M/vec2(1.5,.875);vec2 e=abs(fract(b)-.5)*vec2(1.5,.875);float d=min(.75-e.x,.4375-e.y);pat=mix(.97+.06*hq(floor(b)),.72,1.-smoothstep(.006,.014+mf.y,d));}`:`pat=.96+.08*hq(floor(M/vec2(3.,1.)));`}
  // 雨水痕、樓板下面比較暗
- {float st=hq(vec2(floor(M.x*5.),id.y+3.));pat*=1.-.10*st*smoothstep(3.5,1.2,P.y)*step(.5,st);pat*=.94+.06*smoothstep(0.,.5,P.y);}
- wall*=pat;
+ {pat*=.94+.06*smoothstep(0.,.5,P.y);}
+ wall*=pat;{vec3 gr=vec3(.34,.40,.05);float gz=vViewPosition.z;if(gz<${kind==='glass'?'0.':'70.'})gr=mix(texture2D(uGr,vec2(M.x*.071+vUv.y*.013,M.y*.052+vUv.x*.031)).rgb,gr,smoothstep(45.,70.,gz));float sl=smoothstep(3.5,.9,P.y);wall*=(1.-${kind==='glass'?'.16':'.40'}*gr.r*(.35+.65*sl))*(1.-${kind==='glass'?'.07':'.24'}*gr.g);wall=mix(wall,vec3(.30,.13,.055),${kind==='glass'?'0.':'.42'}*gr.b*sl);}
  if(!nw){const vec4 W=vec4(${w.map(v=>v.toFixed(3)).join(',')});float a=max(max(W.x-P.x,P.x-W.y),max(W.z-P.y,P.y-W.w));${kind==='strip'?'a=max(W.z-P.y,P.y-W.w);':''}float in_=1.-smoothstep(-.5,.5,a/max(mf.y,1e-4));
   if(in_>.001){vec3 t=vec3(vWN.z,0.,-vWN.x),rd=normalize(vRD);vec3 r=vec3(dot(rd,t),rd.y,max(.02,-dot(rd,vWN)));
    const float RC=${kind==='glass'?'.16':'.24'};vec2 q=P+r.xy*(RC/r.z);float far=smoothstep(.3,.8,px);vec3 col=vec3(0.);float rv=max(max(W.x-q.x,q.x-W.y),max(W.z-q.y,q.y-W.w));${kind==='strip'?'rv=max(W.z-q.y,q.y-W.w);vec2 idq=id+vec2(floor(q.x/3.),0.);q.x=mod(q.x,3.);':'vec2 idq=id;'}

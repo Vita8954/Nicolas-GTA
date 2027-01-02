@@ -13,33 +13,55 @@ const vmat=(o={})=>new T.MeshStandardMaterial({vertexColors:true,roughness:.75,m
 function skeleton(){const J={},j=(n,p,x,y,z)=>{const o=new T.Object3D();o.position.set(x,y,z);p&&p.add(o);return J[n]=o};const r=j('root',null,0,0,0),h=j('hips',r,0,.95,0),t=j('torso',h,0,0,0);j('head',t,0,.522,0);
  for(const[s,k]of[[1,'L'],[-1,'R']]){const a=j('arm'+k,t,s*.19,.435,0),e=j('fore'+k,a,0,-.29,0);j('hand'+k,e,0,-.27,0);const l=j('leg'+k,h,s*.095,-.03,0),n=j('shin'+k,l,0,-.45,0);j('foot'+k,n,0,-.43,0)}return J}
 // p: anim, ph(步伐相位), sp(速度), aim, act(揮砍 1→0), fall(倒下 0→1), air
-function posePerson(J,p,t){if(p.ride){ridePose(J,p.ride,{st:p.rs||0,wh:Math.max(0,p.pw||0),ln:p.pl||0});return}for(const k in J)J[k].rotation.set(0,0,0);const sp=p.sp||0,run=Math.min(1,Math.max(0,(sp-2.2)/3.5)),w=Math.min(1,sp/1.3),ph=p.ph||0,s=Math.sin(ph),c=Math.cos(ph),A=mixN(.45,.95,run)*w;
- J.legL.rotation.x=-s*A;J.legR.rotation.x=s*A;J.shinL.rotation.x=w*(.12+Math.max(0,-c)*mixN(.7,1.7,run));J.shinR.rotation.x=w*(.12+Math.max(0,c)*mixN(.7,1.7,run));J.footL.rotation.x=-.1*w;J.footR.rotation.x=-.1*w;
- J.armL.rotation.set(s*A*.85,0,.09);J.armR.rotation.set(-s*A*.85,0,-.09);J.foreL.rotation.x=J.foreR.rotation.x=-.18-run*1.25*w;J.torso.rotation.set(.03+run*.2*w,s*.12*w,0);J.hips.position.y=.95+Math.abs(c)*.035*w-(w?.02:0);if(!w)J.torso.scale.y=1;
- J.head.rotation.x=-run*.15*w+(p.nod||0);J.head.rotation.y=p.turn||0;
+/* ---------- 走路 ----------
+ 腳踩住的時候，往後移的速度剛好等於身體前進的速度，所以不會滑。腳跟先著地、整隻腳踩平、腳跟抬起、腳尖推離。 */
+const STEPL=sp=>.40+.64*sp-.020*sp*sp,STEPW=sp=>sp<.06?1.1:Math.min(12.6,6.28318*sp/STEPL(sp)),CL1=v=>Math.max(-1,Math.min(1,v)),SM=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
+// 腳踝要到的地方 → 大腿和膝蓋的角度
+function legTo(J,k,z,y,pit,x,out,toe){const dy=y-(J.hips.position.y-.03),D=Math.max(.36,Math.min(.8790,Math.hypot(z,dy,x))),roll=Math.asin(CL1(x/D)),g=Math.atan2(z,-dy)+Math.acos(CL1((.2025+D*D-.1849)/(.9*D))),kn=Math.PI-Math.acos(CL1((.3874-D*D)/.387));J['leg'+k].rotation.set(-g,out,roll);J['shin'+k].rotation.x=kn;J['foot'+k].rotation.set(-pit+g-kn,toe,-roll)}
+// u 一個循環裡的位置 0～1，回傳 [前後, 高度, 腳尖上揚]
+function footAt(u,L,st,run,o){const p0=.34-run*.26,q1=.74+run*.22,tr=L*st,R0=tr*(.47-run*.10),a=.055,b=.125,h=.102,ba=q=>[-b*Math.cos(q)+h*Math.sin(q),b*Math.sin(q)+h*Math.cos(q)-.062],he=q=>[a*Math.cos(q)-h*Math.sin(q),a*Math.sin(q)+h*Math.cos(q)-.062];
+ if(u<st){const v=u/st,z=R0-L*u,pu=p0*(1-SM(0,.20,v)),q=q1*Math.pow(Math.max(0,(v-.50)/.50),1.7);if(pu>.001){const e=he(pu);o[0]=z-a+e[0];o[1]=e[1];o[2]=pu}else{const e=ba(q);o[0]=z+b+e[0];o[1]=e[1];o[2]=-q}return o}
+ const v=(u-st)/(1-st),e=ba(q1),z0=R0-tr+b+e[0],y0=e[1],f=he(p0),z1=R0-a+f[0],y1=f[1],s=.35*v+.65*v*v*(3-2*v);o[0]=z0+(z1-z0)*s;o[1]=y0+(y1-y0)*v+(.045+run*.27)*Math.pow(Math.sin(Math.PI*Math.pow(v,.80)),1.25);o[2]=-q1*(1+run*.45*Math.sin(Math.PI*Math.min(1,v*1.6)))*(1-SM(.18,.72,v))+p0*SM(.45,.95,v);return o}
+const fL_=[0,0,0],fR_=[0,0,0];
+// p: anim, ph(步伐相位), sp(速度), aim, act(揮砍 1→0), fall(倒下 0→1), air；mv 移動方向和面向差多少、lean 轉彎側傾、acc 加速前傾、gl gr 左右腳下的地高
+function posePerson(J,p,t){if(p.ride){ridePose(J,p.ride,{st:p.rs||0,wh:Math.max(0,p.pw||0),ln:p.pl||0});return}for(const k in J)J[k].rotation.set(0,0,0);const sp=p.sp||0,run=SM(2.0,5.2,sp),w=SM(0,.9,sp),ph=p.ph||0,s=Math.sin(ph),c=Math.cos(ph),L=STEPL(Math.max(.5,sp)),st=.62-.25*run,u=((ph/6.28318)%1+1)%1,bk=p.hMv!==undefined&&Math.abs(p.hMv)>1.9,uL=bk?1-u:u,uR=(uL+.5)%1,cu=Math.cos(6.28318*uL),m=p.hMv!==undefined&&w>.1?(bk?p.hMv-Math.sign(p.hMv)*Math.PI:p.hMv)*w:0,yw=Math.max(-.72,Math.min(.72,m)),sd=Math.sin(m-yw),cd=Math.cos(m-yw);
+ footAt(uL,L,st,run,fL_);footAt(uR,L,st,run,fR_);
+ // 站著：重心慢慢換邊，會呼吸
+ const br=Math.sin(ph*1.25),sw=CL1(Math.sin(ph*.17+.9)*2.6),i_=1-w,hx=w*(.022-.010*run)*Math.cos(6.28318*(uL-.31))+i_*.026*sw;
+ fL_[0]=fL_[0]*w+i_*.055;fL_[1]=fL_[1]*w+i_*.040;fL_[2]*=w;fR_[0]=fR_[0]*w-i_*.045;fR_[1]=fR_[1]*w+i_*.040;fR_[2]*=w;
+ let hy=.950-i_*.008-w*((1-run)*(.012+.018*(1+Math.cos(12.56637*uL)))+run*(.046+.034*Math.cos(12.56637*(uL-.18))));const gl=p.hgL||0,gr=p.hgR||0;fL_[1]+=gl;fR_[1]+=gr;
+ // 身體不能比腿長還高，踩著的腳才不會離地
+ if(uL<st||w<.5)hy=Math.min(hy,fL_[1]+.03+Math.sqrt(Math.max(.1,.7722-fL_[0]*fL_[0])));if(uR<st||w<.5)hy=Math.min(hy,fR_[1]+.03+Math.sqrt(Math.max(.1,.7722-fR_[0]*fR_[0])));
+ J.hips.position.set(hx,hy,0);legTo(J,'L',fL_[0]*cd,fL_[1],fL_[2],fL_[0]*sd-hx-w*.023+i_*.037,i_*.16,.04+w*.06);legTo(J,'R',fR_[0]*cd,fR_[1],fR_[2],fR_[0]*sd-hx+w*.023-i_*.032,-i_*.11,-.04-w*.06);
+ // 手和腳相反，往前擺的時候手肘會彎
+ const A=w*(.36+.44*run),e0=.20*i_+w*(.24+run*1.05);J.armL.rotation.set(A*cu-run*.12*w+i_*(.06+br*.010),0,.10+i_*.045+run*.06);J.armR.rotation.set(-A*cu-run*.12*w+i_*(-.02+br*.010),0,-.10-i_*.03-run*.06);J.foreL.rotation.x=-e0-w*.16*(1-cu);J.foreR.rotation.x=-e0-w*.16*(1+cu);J.handL.rotation.x=J.handR.rotation.x=-.06;
+ const ac=p.hAcc||0;J.torso.rotation.set(.02+run*.17*w+ac+i_*br*.011,-cu*(.10+.05*run)*w+i_*.035*sw,-hx*1.3*(w+i_*.9));J.torso.position.y=i_*br*.0022;
+ J.head.rotation.x=-run*.13*w-ac*.6+(p.nod||0);J.head.rotation.y=(p.turn||0)+cu*(.08+.04*run)*w+i_*.05*Math.sin(ph*.23+1);J.head.rotation.z=hx*.9;
+ if(p.air||p.swim||p.chute||p.crouch||p.stun>0||p.anim==='sit'||p.anim==='kneel'||p.anim==='swim')for(const k of['L','R']){J['leg'+k].rotation.set(0,0,0);J['foot'+k].rotation.set(p.crouch||p.anim==='sit'||p.anim==='kneel'?0:p.stun>0?-.20:.42,0,0);J.hips.position.x=0}
  if(p.air){J.legL.rotation.x=-.8;J.shinL.rotation.x=1.1;J.legR.rotation.x=.1;J.shinR.rotation.x=.7;J.armL.rotation.z=.7;J.armR.rotation.z=-.7}
  if(p.swim||p.anim==='swim'){J.torso.rotation.x=.9;J.armL.rotation.set(-1.9+Math.sin(t*4)*.9,0,.4);J.armR.rotation.set(-1.9-Math.sin(t*4)*.9,0,-.4);J.legL.rotation.x=.7+Math.sin(t*7)*.3;J.legR.rotation.x=.7-Math.sin(t*7)*.3;J.head.rotation.x=-.8}
  if(p.chute){J.armL.rotation.set(-2.9,0,.35);J.armR.rotation.set(-2.9,0,-.35);J.legL.rotation.x=-.3;J.legR.rotation.x=.05}
  if(p.anim==='panic'){J.armL.rotation.set(-2.6+Math.sin(t*13)*.25,0,.35);J.armR.rotation.set(-2.6-Math.sin(t*13)*.25,0,-.35);J.foreL.rotation.x=J.foreR.rotation.x=-.5}
  if(p.anim==='hands'){J.armL.rotation.set(-2.7,0,.3);J.armR.rotation.set(-2.7,0,-.3);J.foreL.rotation.x=J.foreR.rotation.x=-.45;J.head.rotation.x=.12}
  if(p.anim==='call'){J.armR.rotation.set(-.75,0,-.35);J.foreR.rotation.set(-2.25,0,.25);J.head.rotation.z=-.12}
- if(p.anim==='sit'){J.hips.position.y=.62;J.legL.rotation.x=J.legR.rotation.x=-1.5;J.shinL.rotation.x=J.shinR.rotation.x=1.45;J.armL.rotation.set(-.6,0,.2);J.armR.rotation.set(-.6,0,-.2);J.foreL.rotation.x=J.foreR.rotation.x=-.7}
+ if(p.anim==='sit'){J.hips.position.y=.62;J.legL.rotation.x=J.legR.rotation.x=-1.5;J.shinL.rotation.x=J.shinR.rotation.x=1.45;J.armL.rotation.set(-.6,0,.2);J.armR.rotation.set(-.6,0,-.2);J.foreL.rotation.x=J.foreR.rotation.x=-.7;J.footL.rotation.x=J.footR.rotation.x=.05}
  if(p.anim==='wave'){J.armR.rotation.set(-2.7,0,-.35);J.foreR.rotation.set(0,0,Math.sin(t*9)*.55)}
- if(p.anim==='zombie'){const w_=Math.sin(ph*.5)*.12;J.torso.rotation.set(.22,w_,Math.sin(ph)*.07);J.head.rotation.set(.12+Math.sin(ph*.7)*.1,.1,.28);J.armL.rotation.set(-1.28+w_,0,.05);J.armR.rotation.set(-1.05-w_*1.4,0,-.12);J.foreL.rotation.x=-.25;J.foreR.rotation.x=-.55;J.legR.rotation.x*=.45;J.shinR.rotation.x=.25}
+ if(p.anim==='zombie'){const w_=Math.sin(ph*.5)*.12;J.torso.rotation.set(.22,w_,Math.sin(ph)*.07);J.head.rotation.set(.12+Math.sin(ph*.7)*.1,.1,.28);J.armL.rotation.set(-1.28+w_,0,.05);J.armR.rotation.set(-1.05-w_*1.4,0,-.12);J.foreL.rotation.x=-.25;J.foreR.rotation.x=-.55;J.legR.rotation.x*=.45;J.shinR.rotation.x=.25;J.footR.rotation.set(-J.legR.rotation.x-.25+.30*w,0,0)}
  if(p.anim==='kneel'){J.hips.position.y=.52;J.legL.rotation.x=J.legR.rotation.x=-.05;J.shinL.rotation.x=J.shinR.rotation.x=1.62;J.footL.rotation.x=J.footR.rotation.x=.6;J.torso.rotation.x=.1;J.armL.rotation.set(-2.5,0,.55);J.armR.rotation.set(-2.5,0,-.55);J.foreL.rotation.x=J.foreR.rotation.x=-1.5;J.head.rotation.x=.25}
  if(p.anim==='cuff'){J.armL.rotation.set(.75,0,-.12);J.armR.rotation.set(.75,0,.12);J.foreL.rotation.set(-.2,0,-.5);J.foreR.rotation.set(-.2,0,.5);J.torso.rotation.x=.14;J.head.rotation.x=.3}
  if(p.aim===1){J.armR.rotation.set(-1.5-(p.pit||0),-.05,0);J.foreR.rotation.x=-.05;J.armL.rotation.set(-1.4-(p.pit||0),-.62,0);J.foreL.rotation.x=-.25}
  if(p.aim===2){J.torso.rotation.y=-.3;J.armR.rotation.set(-1.05-(p.pit||0),.32,-.15);J.foreR.rotation.x=-.5;J.armL.rotation.set(-1.38-(p.pit||0),-.38,0);J.foreL.rotation.x=-.12;J.head.rotation.y=.28}
  if(p.aim===3){J.armR.rotation.set(-.75,0,-.12);J.foreR.rotation.x=-.75;J.armL.rotation.set(-.85,-.5,0);J.foreL.rotation.x=-.9}
  if(p.eat){J.torso.rotation.y=0;J.armR.rotation.set(-.78+Math.sin(t*5)*.05,.55,.04);J.foreR.rotation.set(-1.92+Math.sin(t*5)*.08,0,.3);J.armL.rotation.set(-.12,0,.1);J.foreL.rotation.x=-.35;J.head.rotation.set(.1+Math.sin(t*10)*.03,0,0)}
- if(p.crouch){J.hips.position.y=.62;J.torso.rotation.x=.32;J.legL.rotation.x=-1.35;J.shinL.rotation.x=1.75;J.legR.rotation.x=-.55;J.shinR.rotation.x=1.75;J.footR.rotation.x=-.5;J.head.rotation.x=-.25}
+ if(p.crouch){J.hips.position.y=.62;J.torso.rotation.x=.32;J.legL.rotation.x=-1.35;J.shinL.rotation.x=1.75;J.legR.rotation.x=-.55;J.shinR.rotation.x=1.75;J.footL.rotation.x=-.40;J.footR.rotation.x=-.5;J.head.rotation.x=-.25}
  if(p.carry){J.torso.rotation.x=-.07;J.armL.rotation.set(-.62,0,-.06);J.armR.rotation.set(-.62,0,.06);J.foreL.rotation.x=J.foreR.rotation.x=-.95}
  if(p.aim===4){J.armL.rotation.set(-1.05,-.3,.12);J.foreL.rotation.x=-.75;J.armR.rotation.set(-1.5-(p.pit||0),.1,-.12);J.foreR.rotation.x=-.05}
  if(p.aim===5){J.armR.rotation.set(-.95,0,-.15);J.foreR.rotation.x=-.9;J.armL.rotation.set(-.7,-.2,0);J.foreL.rotation.x=-1.3}
  if(p.stun>0){const z=Math.sin(t*46);J.torso.rotation.set(.35+z*.07,z*.12,0);J.armL.rotation.set(-.5,0,.35+z*.2);J.armR.rotation.set(-.5,0,-.35+z*.2);J.shinL.rotation.x=J.shinR.rotation.x=.55;J.legL.rotation.x=J.legR.rotation.x=-.35;J.head.rotation.x=.4}
  if(p.act>0){const k=1-p.act,q=Math.sin(Math.min(1,k*1.15)*Math.PI);if(p.actK==='slash'){J.torso.rotation.y=.9-k*1.9;J.armR.rotation.set(-2.5+k*2.3,.5-k*1.1,-.5+k*.5);J.foreR.rotation.x=-.25;J.armL.rotation.set(-1.9+k*1.4,-.6,0)}else if(p.actK==='throw'){J.torso.rotation.y=-.5+k*.9;J.armR.rotation.set(-3.3+k*2.6,0,-.2);J.foreR.rotation.x=-.9+k*.8}else{J.torso.rotation.y=.35*q;J.armR.rotation.set(-1.5*q,.15,0);J.foreR.rotation.x=-1.6+1.55*q;J.armL.rotation.set(-.9,-.2,0);J.foreL.rotation.x=-1.8}}
  if(p.hurt>0){const q=p.hurt;J.torso.rotation.x-=q*.55*(p.hf||1);J.torso.rotation.y+=q*.6*(p.hs||1);J.head.rotation.x-=q*.4;J.armL.rotation.z+=q*.7;J.armR.rotation.z-=q*.7;J.shinL.rotation.x+=q*.5}
- const f=p.fall||0;J.root.rotation.set(-f*1.52,0,0);J.root.position.y=f*.12;if(f){J.armL.rotation.z=.3+f*.9;J.armR.rotation.z=-.3-f*.7;J.legL.rotation.x=-.25*f;J.shinL.rotation.x=.5*f}}
+ if(yw&&!p.air&&!p.swim&&!p.fall){J.hips.rotation.y=yw;J.torso.rotation.y-=yw}
+ const f=p.fall||0;J.root.rotation.set(-f*1.52,0,f?0:(p.hLean||0));J.root.position.y=f*.12;if(f){J.armL.rotation.z=.3+f*.9;J.armR.rotation.z=-.3-f*.7;J.legL.rotation.x=-.25*f;J.shinL.rotation.x=.5*f;J.footL.rotation.x=J.footR.rotation.x=.45*f}}
 const mixN=(a,b,t)=>a+(b-a)*t;
 
 /* ---------- 武器（槍口朝 +z，之後轉到手的方向） ---------- */

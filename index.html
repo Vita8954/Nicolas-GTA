@@ -33,6 +33,8 @@ button:focus-visible,#c:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #dur{display:flex;gap:3px;margin-top:7px}#dur i{flex:1;height:7px;border-radius:3px;background:#6fd67a}#dur i.x{background:#26151c99}#dur.low i:not(.x){background:#ffb35c}#dur.bad i:not(.x){background:var(--hot)}
 #pop{position:absolute;left:0;right:0;top:25%;text-align:center;font-weight:900;font-size:30px;line-height:1.2;opacity:0}
 #pop.go{animation:pop 1.9s ease-out}@keyframes pop{0%{opacity:0;transform:translateY(16px)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+#zone{position:absolute;right:130px;top:212px;text-align:right;opacity:0;transform:translateX(18px);transition:opacity .35s,transform .35s cubic-bezier(.2,.8,.3,1);pointer-events:none;line-height:1.1}#zone.on{opacity:1;transform:none}#zone b{display:block;font-size:31px;font-weight:900;font-style:italic;letter-spacing:.04em;color:#fff6e3;text-shadow:0 2px 0 #c2410c,0 3px 12px #000c}#zone span{display:block;margin-top:5px;font-size:16px;font-weight:800;font-style:italic;letter-spacing:.06em;color:#ffd9a0;text-shadow:0 1px 5px #000d}
+@media(pointer:coarse){#zone b{font-size:24px}#zone span{font-size:14px;margin-top:3px}}@media(pointer:coarse) and (orientation:landscape){#zone{right:14px;top:138px}}
 #pad{display:none}
 @media(pointer:fine){#dash{left:auto;right:18px;transform:none;text-align:right}}
 @media(pointer:coarse){#pad{display:block}#dash{left:18px;transform:none;text-align:left;bottom:172px;width:140px}#kmh{font-size:60px}#keys{display:none}}
@@ -101,6 +103,7 @@ button:focus-visible,#c:focus-visible{outline:3px solid #fff;outline-offset:2px}
  </div>
  <button id="ammo" hidden></button><button id="bturn" hidden>轉向<br>敵人<kbd>Tab</kbd></button><button id="bslo" hidden><i id="slof"></i><span>慢動作<kbd>X</kbd></span></button><button id="bshop" hidden>商店<kbd>N</kbd></button><div id="sgr" hidden><span id="sgrt"></span><button id="sgok">準備好了</button></div><div id="sgu" hidden></div>
  <button id="modb" hidden>改車</button><button id="spd" hidden aria-label="切換市區速度和不限速">不限速</button>
+ <div id="zone" aria-live="polite"><b></b><span></span></div>
  <div id="pop" role="status"></div>
  <div id="dash"><div class="n" id="kmh">0</div><small>km/h，<span id="gear">1 檔</span></small><div id="rpm"><i></i></div><div id="dur" hidden aria-label="車子耐久度"></div></div>
  <div id="pad"><div id="steer" aria-label="圓形搖桿"><div id="knob"></div></div><button id="b0"><span>油門</span></button><button id="b1"><span>煞車</span></button><button id="b2"><span>甩尾</span></button><button id="b3"><span>氮氣</span><i id="nosbar"></i></button><button id="b4"><span>下車</span></button></div>
@@ -167,40 +170,43 @@ h1{font-size:38px;line-height:1.05;font-weight:900;margin:0 0 6px}#panel p{margi
  <p class="by">made by Nicolas</p>
 </div></section>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="zoom.js?v=1798860225"></script>
-<script src="car.js?v=1798860225"></script>
-<script src="models.js?v=1798860225"></script>
-<script src="roadcars.js?v=1798860225"></script>
-<script src="people_data.js?v=1798860225"></script>
-<script src="car_data.js?v=1798860225"></script>
-<script src="human.js?v=1798860225"></script>
-<script src="carhd.js?v=1798860225"></script>
-<script src="roadhd.js?v=1798860225"></script>
-<script src="fleet.js?v=1798860225"></script><script src="veh.js?v=1798860225"></script>
-<script src="crowd.js?v=1798860225"></script>
-<script src="doors.js?v=1798860225"></script>
-<script src="shopart.js?v=1798860225"></script>
-<script src="city.js?v=1798860225"></script>
-<script src="places.js?v=1798860225"></script>
-<script src="town.js?v=1798860225"></script>
-<script src="facade.js?v=1798860225"></script>
-<script src="rooms.js?v=1798860225"></script>
-<script src="hunt.js?v=1798860225"></script>
-<script src="story.js?v=1798860225"></script>
-<script src="race.js?v=1798860225"></script>
-<script src="wreck.js?v=1798860225"></script><script src="bike.js?v=1798860225"></script><script src="mod.js?v=1798860225"></script>
-<script src="damage.js?v=1798860225"></script>
-<script src="mall.js?v=1798860225"></script>
-<script src="under.js?v=1798860225"></script>
-<script src="want.js?v=1798860225"></script>
-<script src="bank.js?v=1798860225"></script>
-<script src="deep.js?v=1798860225"></script><script src="lab.js?v=1798860225"></script>
-<script src="marshal.js?v=1798860225"></script><script src="siege.js?v=1798860225"></script><script src="bag.js?v=1798860225"></script><script src="pres.js?v=1798860225"></script>
-<script src="life.js?v=1798860225"></script>
-<script src="fpv.js?v=1798860225"></script><script src="action.js?v=1798860225"></script>
-<script src="save.js?v=1798860225"></script>
-<script src="peerjs.min.js?v=1798860225"></script>
-<script src="net.js?v=1798860225"></script>
-<script src="multi.js?v=1798860225"></script>
-<script src="game.js?v=1798860225"></script>
+<script src="zoom.js?v=1798878800"></script>
+<script src="car.js?v=1798878800"></script>
+<script src="models.js?v=1798878800"></script>
+<script src="roadcars.js?v=1798878800"></script>
+<script src="people_data.js?v=1798878800"></script>
+<script src="car_data.js?v=1798878800"></script>
+<script src="human.js?v=1798878800"></script>
+<script src="carhd.js?v=1798878800"></script>
+<script src="roadhd.js?v=1798878800"></script>
+<script src="fleet.js?v=1798878800"></script><script src="veh.js?v=1798878800"></script>
+<script src="crowd.js?v=1798878800"></script>
+<script src="doors.js?v=1798878800"></script>
+<script src="lookart.js?v=1798878800"></script>
+<script src="shopart.js?v=1798878800"></script>
+<script src="city.js?v=1798878800"></script>
+<script src="places.js?v=1798878800"></script>
+<script src="town.js?v=1798878800"></script>
+<script src="extra.js?v=1798878800"></script>
+<script src="zones.js?v=1798878800"></script>
+<script src="facade.js?v=1798878800"></script>
+<script src="rooms.js?v=1798878800"></script>
+<script src="hunt.js?v=1798878800"></script>
+<script src="story.js?v=1798878800"></script>
+<script src="race.js?v=1798878800"></script>
+<script src="wreck.js?v=1798878800"></script><script src="bike.js?v=1798878800"></script><script src="mod.js?v=1798878800"></script>
+<script src="damage.js?v=1798878800"></script>
+<script src="mall.js?v=1798878800"></script>
+<script src="under.js?v=1798878800"></script>
+<script src="want.js?v=1798878800"></script>
+<script src="bank.js?v=1798878800"></script>
+<script src="deep.js?v=1798878800"></script><script src="lab.js?v=1798878800"></script>
+<script src="marshal.js?v=1798878800"></script><script src="siege.js?v=1798878800"></script><script src="bag.js?v=1798878800"></script><script src="pres.js?v=1798878800"></script>
+<script src="life.js?v=1798878800"></script>
+<script src="fpv.js?v=1798878800"></script><script src="action.js?v=1798878800"></script>
+<script src="save.js?v=1798878800"></script>
+<script src="peerjs.min.js?v=1798878800"></script>
+<script src="net.js?v=1798878800"></script>
+<script src="multi.js?v=1798878800"></script>
+<script src="game.js?v=1798878800"></script>
 </body></html>

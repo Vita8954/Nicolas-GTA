@@ -47,7 +47,7 @@ const offRoad=(x,z,y)=>{if(y>.6)return false;if(x>289&&z>296)return x>386&&track
 
 function buildTown(scene,city){
  let sd=9173;const r=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296},pk=a=>a[r()*a.length|0],G=new T.Group();scene.add(G);
- const PM=new T.MeshLambertMaterial({vertexColors:true}),MKM=new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),far=[],solid=(a,b,c,d,h=6)=>solids.push([a,b,c,d,h]);
+ const PM=LKA.wallAO(new T.MeshLambertMaterial({vertexColors:true})),MKM=new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),far=[],solid=(a,b,c,d,h=6)=>solids.push([a,b,c,d,h]);
  const W=lin('#f3efe6'),C=lin('#c3bfb6'),K=lin('#2b2e34'),HOT=lin('#ff5a36'),YE=lin('#e8ae2c'),AS=lin('#56565c'),GR=lin('#6f9a4d'),wh=lin('#e9e6dd'),tints=['#ffffff','#f3e2cf','#d9e3e4','#ecd3c4','#dfe2d2','#f4ecd8'].map(lin);
  const small=(o,x,z,d)=>{const g=new T.Group();g.add(o);G.add(g);far.push([o,x,z,d]);return o};
  // 會依照面的方向自動排好頂點順序的四邊形
@@ -155,7 +155,7 @@ function buildTown(scene,city){
    m(-hw,hw,.155,wh,rd);{const u=rd.u,k=u.length-8;for(let j=0;j<4;j++){const v=rd.p.length-12+j*3;u[k+j*2]=rd.p[v]/438;u[k+j*2+1]=rd.p[v+2]/438}}for(const s of[-1,1]){m(s*(hw-.05),s*(hw-.3),.17,wh);const cur=Math.max(Math.abs(a.k),Math.abs(P[(i+5)%n].k),Math.abs(P[(i-5+n)%n].k));if(cur>.006)m(s*(hw+1.25),s*(hw-.05),.168,i%2?wh:lin('#d8302f'));if(a.k*s<-.012)m(s*(hw+7.5),s*(hw+1.3),.15,lin('#d6c08d'))}
    // 彎道外側的輪胎牆
    if(Math.abs(a.k)>.011){const s=-Math.sign(a.k);for(const f of[0,.5]){const o=s*(hw+9),x=a.x+(b.x-a.x)*f-a.tz*o,z=a.z+(b.z-a.z)*f+a.tx*o;if(dT(x,z)>hw+7&&x<643&&z<783&&z>303&&!(x>418&&x<436&&z>480&&z<650)){tyres.push([x,z,i]);if(!f)solid(x-1.1,z-1.1,x+1.1,z+1.1,1.4)}}}}
-  G.add(rd.mesh(Object.assign(city.asphM.clone(),{color:new T.Color('#85858c'),polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),false));
+  G.add(rd.mesh(LKA.ground(Object.assign(city.asphM.clone(),{color:new T.Color('#c9c9d2'),polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),'asph'),false));
   // 起跑線與格位
   for(let i=0;i<14;i++)for(let j=0;j<3;j++)flat(mk,398+i,600+j*.8,399+i,600.8+j*.8,.175,(i+j)%2?wh:K);for(let i=0;i<6;i++){const p=trackPos(-9-i*8,i%2?-3:3);for(const q of[[-1.4,2.6,1.4,2.75],[-1.4,.8,-1.25,2.75],[1.25,.8,1.4,2.75]])flat(mk,p.x+q[0],p.z-q[3],p.x+q[2],p.z-q[1],.175,wh)}
   // 龍門架和五組紅燈
@@ -182,9 +182,9 @@ function buildTown(scene,city){
   trk.box={x:352,z:636};{const L=[];for(let i=0;i<n;i+=7)L.push([P[i].x,P[i].z]);inst(city.poolG,city.poolM,L,(p,i,o)=>o.setMatrixAt(i,M4(p[0],.19,p[1],0,0,0,1.7,1,1.7)),600,false)}}
 
  /* ---------- 重複的小東西 ---------- */
- const ico=(R,d)=>{const g=new T.IcosahedronGeometry(R,d),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.12*Math.sin(x*6+y*5)*Math.cos(z*6);p.setXYZ(i,x*k,y*k,z*k)}const nn=g.attributes.normal;for(let i=0;i<p.count;i++){const l=Math.hypot(p.getX(i),p.getY(i),p.getZ(i));nn.setXYZ(i,p.getX(i)/l,p.getY(i)/l,p.getZ(i)/l)}return g},tg=merge([[new T.CylinderGeometry(.11,.17,2.6,6),'#6a4a36',M4(0,1.3,0)],[ico(1.4,1),'#4f7f3c',M4(0,3.5,0)],[ico(1,1),'#5f9247',M4(.75,3.0,.3)],[ico(.95,1),'#457236',M4(-.7,2.95,-.35)]]),tm=new T.MeshLambertMaterial({vertexColors:true}),tmN=new T.MeshLambertMaterial({vertexColors:true});
+ const tg=LKA.treeG,tm=LKA.leafA,tmN=new T.MeshLambertMaterial({vertexColors:true});
  const cells=(L,s=150)=>{const m=new Map();for(const p of L){const k=Math.floor(p[0]/s)+','+Math.floor(p[1]/s);m.has(k)?m.get(k).push(p):m.set(k,[p])}return[...m.values()]};
- for(let i=trees.length-1;i>=0;i--)if(onKiosk(trees[i][0],trees[i][1]))trees.splice(i,1);for(const L of cells(trees)){const o=inst(tg,tm,L,([x,z,s],i,o)=>{o.setMatrixAt(i,M4(x,.1,z,0,i*2.4,0,s,s,s));o.setColorAt(i,new T.Color().setHSL(.02*(i%5),.15,.86+.06*(i%3)))},280);L.forEach((q,i)=>WRK.it.push({k:'tree',x:q[0],z:q[1],y:.1,s:q[2],a:i*2.4,r:[[o,i]],q}))}
+ for(let i=trees.length-1;i>=0;i--)if(onKiosk(trees[i][0],trees[i][1]))trees.splice(i,1);for(const L of cells(trees)){const o=inst(tg,tm,L,([x,z,s],i,o)=>{o.setMatrixAt(i,M4(x,.1,z,0,i*2.4,0,s,s,s));o.setColorAt(i,new T.Color().setHSL(.02*(i%5),.15,.86+.06*(i%3)))},280);LKA.leafy(o).low(LKA.treeL,42);L.forEach((q,i)=>WRK.it.push({k:'tree',x:q[0],z:q[1],y:.1,s:q[2],a:i*2.4,r:[[o,i]],q}))}
  const PTS=[],LI=[];
  for(const L of cells(lamps)){const an=p=>Math.atan2(p[2],p[3]);const u=inst(city.lampG,tmN,L,(p,i,o)=>o.setMatrixAt(i,M4(p[0],.1,p[1],0,an(p)))),w=inst(city.poolS,city.poolM,L,(p,i,o)=>o.setMatrixAt(i,M4(p[0]+p[2]*4.2,0,p[1]+p[3]*4.2,0,an(p))),300,false);L.forEach((p,i)=>LI.push({k:'lamp',x:p[0],z:p[1],y:.1,s:1,a:an(p),r:[[u,i],[w,i]],pi:lamps.indexOf(p)}))}
  for(const L of cells(dl)){const u=inst(city.lampG,tmN,L,(p,i,o)=>o.setMatrixAt(i,M4(p[0],DKY,p[1],0,Math.atan2(p[2],p[3])))),w=inst(city.poolG,city.poolM,L,(p,i,o)=>o.setMatrixAt(i,M4(p[0]+p[2]*5,DKY+.05,p[1]+p[3]*5,0,0,0,.8,1,.8)),300,false);L.forEach((p,i)=>LI.push({k:'lamp',x:p[0],z:p[1],y:DKY,s:1,a:Math.atan2(p[2],p[3]),r:[[u,i],[w,i]],pi:lamps.length+dl.indexOf(p)}))}

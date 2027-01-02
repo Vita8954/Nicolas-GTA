@@ -1,11 +1,11 @@
 /* 主角和街上的人：雕好的模型＋骨架，衣服顏色每個人不同 */
 /* ---------- 主角 ---------- */
 function buildHero(){const J=skeleton0(),g=new T.Group();g.add(J.root);J.armL.rotation.z=.72;J.armR.rotation.z=-.72;g.updateMatrixWorld(true);const sk=new T.Skeleton(BN.map(n=>J[n])),D=HEROD;setPol(D);
- const M={skin:hdMat('skin',{roughness:.52,specularIntensity:.55}),leather:hdMat('leather',{clearcoat:.12,clearcoatRoughness:.5,envMapIntensity:.8}),denim:hdMat('denim'),cotton:hdMat('cotton'),shoe:hdMat('shoe'),vest:hdMat('cotton',{color:'#3a4636'})};
+ const M={skin:hdMat('skin',{roughness:.56}),leather:hdMat('leather',{roughness:.50,envMapIntensity:.9}),denim:hdMat('denim'),cotton:hdMat('cotton'),shoe:hdMat('shoe'),vest:hdMat('cotton',{color:'#3a4636'})};
  const add=(n,m,mir,d=D)=>{const o=new T.SkinnedMesh(hdGeo(d[n],mir),m);o.frustumCulled=false;o.castShadow=n!=='eye'&&n!=='tee';g.add(o);o.bind(sk,new T.Matrix4());return o};
- add('head',M.skin);add('eye',eyeMat());add('jacket',M.leather);add('tee',M.cotton);add('pants',M.denim);for(const q of[0,1]){add('hand',M.skin,q);add('shoe',M.shoe,q)}
+ add('head',M.skin);add('eye',eyeMat());{const o=add('jacket',M.leather),P=o.geometry.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),sx=x<0?-1:1,dx=x-sx*.185,dy=y-1.365,d=(dx*dx+(y-1.392)**2+z*z*.8)/.0085,k=.15*Math.exp(-d);if(k>1e-3)P.setXYZ(i,x-dx*k,y-dy*k*1.1,z-z*k)}}const tee_=add('tee',M.cotton);add('pants',M.denim);for(const q of[0,1]){add('hand',M.skin,q);add('shoe',M.shoe,q)}
  Object.assign(HL,{n:.42,S:4,M:6,w:1.5});const hr=new T.Mesh(heroHairHD(),hairMat('#1b1412'));Object.assign(HL,{n:1,S:4,M:4,w:1.15,b:.8});const ls=new T.Mesh(lashes(1,.0065,.13),new T.MeshBasicMaterial({color:'#17100d',side:T.DoubleSide}));Object.assign(HL,{n:1,S:6,M:0,w:1,b:1});J.head.add(hr,ls);
- for(const k in J)J[k].rotation.set(0,0,0);
+ for(const k in J)J[k].rotation.set(0,0,0);J.head.position.y-=.019;{const P=tee_.geometry.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),ax=Math.abs(x),y=P.getY(i);if(ax>.095&&y>1.05){P.setX(i,Math.sign(x)*(.095+(ax-.095)*.62));P.setZ(i,P.getZ(i)*(1-.14*Math.min(1,(ax-.095)/.05)))}}}for(const[a,q]of[[J.armL,1],[J.armR,-1]])a.position.set(q*.181,.424,-.002);
  const vg=hdGeo(CRD.a.vest),vp=vg.attributes.position;for(let i=0;i<vp.count;i++){const z=vp.getZ(i);vp.setXYZ(i,vp.getX(i)*1.07,vp.getY(i),z*1.06+Math.sign(z)*.010)}const vest=new T.SkinnedMesh(vg,M.vest);vest.frustumCulled=false;vest.castShadow=true;g.add(vest);vest.bind(sk,new T.Matrix4());vest.visible=false;
  const put=(j,g,m,cs=true)=>{const o=new T.Mesh(g,m);o.castShadow=cs;J[j].add(o);return o};
  const wp={};for(const k of['pistol','rifle','katana','grenade','baton','sniper','mgun','shot','flame','plasma','laser','ice','rpg']){const o=put('handR',weaponGeo(k),vmat({metalness:k==='katana'?.75:.45,roughness:k==='katana'?.22:.45,envMapIntensity:1.2}));o.position.set(0,-.06,.012);o.visible=false;wp[k]=o}
